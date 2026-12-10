@@ -59,11 +59,14 @@ export function Money({
   const counted = useCountUp(value);
   const text = formatTHB(animate ? counted : value, { sign });
   const m = /^(.*?)(\.\d{2})$/.exec(text);
+  // Long amounts step the size down so they fit without an ellipsis (adjustsFontSizeToFit is native-only).
+  const len = (m ? m[1] : text).length;
+  const fit = len > 8 ? Math.round((size * 8) / len) : size;
   return (
-    <Txt w="medium" size={size} color={color} numberOfLines={1} adjustsFontSizeToFit style={{ letterSpacing: -size * 0.02 }}>
+    <Txt w="medium" size={fit} color={color} numberOfLines={1} adjustsFontSizeToFit style={{ letterSpacing: -fit * 0.02 }}>
       {m ? m[1] : text}
       {m && (
-        <Txt size={Math.round(size * 0.4)} color={color} style={{ letterSpacing: 0 }}>
+        <Txt size={Math.round(fit * 0.4)} color={color} style={{ letterSpacing: 0 }}>
           {m[2]}
         </Txt>
       )}
@@ -260,18 +263,26 @@ export function BlockMeter({ pct, blocks = 4 }: { pct: number; blocks?: number }
 const spentPct = (income: number, expense: number) => (income > 0 ? (expense / income) * 100 : expense > 0 ? 100 : 0);
 
 /** Balance, spent blocks and "spent of income" line. */
-export function BalanceSummary({ income, expense, balance }: { income: number; expense: number; balance: number }) {
+export function BalanceSummary({ income, expense, balance, stacked }: { income: number; expense: number; balance: number; stacked?: boolean }) {
   const { t } = useI18n();
+  const amount = <Money value={balance} size={stacked ? 42 : 46} animate color={balance < 0 ? colors.expense : colors.text} />;
   return (
     <View style={{ gap: 16 }}>
-      <View className="flex-row items-end justify-between" style={{ gap: 12 }}>
-        <View style={{ flexShrink: 1 }}>
-          <Money value={balance} size={46} animate color={balance < 0 ? colors.expense : colors.text} />
+      {stacked ? (
+        <View>
+          <Txt size={14} color={colors.muted}>
+            {t('leftBalance')}
+          </Txt>
+          {amount}
         </View>
-        <Txt size={15} color={colors.text} style={{ marginBottom: 10 }}>
-          {t('leftBalance')}
-        </Txt>
-      </View>
+      ) : (
+        <View className="flex-row items-end justify-between" style={{ gap: 12 }}>
+          <View style={{ flexShrink: 1 }}>{amount}</View>
+          <Txt size={15} color={colors.text} style={{ marginBottom: 10 }}>
+            {t('leftBalance')}
+          </Txt>
+        </View>
+      )}
       <BlockMeter pct={spentPct(income, expense)} />
       <Txt w="medium" size={15}>
         {formatTHB(expense)}{' '}
@@ -308,7 +319,7 @@ export function TotalsCard({ income, expense, balance, onPress }: { income: numb
   const { t } = useI18n();
   return (
     <PressScale scale={0.98} onPress={onPress} disabled={!onPress} className="gap-5 rounded-[28px] bg-card p-5">
-      <BalanceSummary income={income} expense={expense} balance={balance} />
+      <BalanceSummary income={income} expense={expense} balance={balance} stacked />
       <View className="flex-row" style={{ gap: 10 }}>
         {(
           [
