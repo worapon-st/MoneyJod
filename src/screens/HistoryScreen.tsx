@@ -1,0 +1,164 @@
+import React, { useCallback, useMemo, useState } from 'react';
+import { Alert, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { useNavigation } from '@react-navigation/native';
+import { store, Transaction, TxType } from '../db';
+import { useCategories, useStoreQuery } from '../hooks/useStore';
+import { useI18n } from '../i18n';
+import { Chip, EmptyState, HeroScreen, Icon, TransactionRow, Txt } from '../components/ui';
+import { colors, font, radius, space } from '../theme';
+import { formatTHB, fromISODate, toISODate } from '../utils/format';
+import type { TabNav } from '../navigation';
+
+type Item = { kind: 'h'; date: string; net: number } | { kind: 't'; tx: Transaction };
+
+export function useConfirmDelete() {
+  const { t, cat } = useI18n();
+  return useCallback(
+    (tx: Transaction, after?: () => void) => {
+      const go = () => store.deleteTransaction(tx.id).then(after);
+      const msg = `${cat(tx)} · ${formatTHB(tx.amount)}`;
+      if (Platform.OS === 'web') {
+        if (window.confirm(`${t('deleteRecord')}\n${msg}`)) go();
+        return;
+      }
+      Alert.alert(t('deleteRecord'), msg, [
+        { text: t('cancel'), style: 'cancel' },
+        { text: t('delete'), style: 'destructive', onPress: go },
+      ]);
+    },
+    [t, cat],
+  );
+}
+
+export default function HistoryScreen() {
+  const nav = useNavigation<TabNav>();
+  const i = useI18n();
+  const { t } = i;
+  const [search, setSearch] = useState('');
+  const [type, setType] = useState<TxType | undefined>();
+  const [categoryId, setCategoryId] = useState<number | undefined>();
+  const [from, setFrom] = useState<string | undefined>();
+  const [to, setTo] = useState<string | undefined>();
+  const [picking, setPicking] = useState<'from' | 'to' | null>(null);
+  const { all } = useCategories();
+  const confirmDelete = useConfirmDelete();
+
+  const { data } = useStoreQuery(() => store.transactions({ search, type, categoryId, from, to }), [search, type, categoryId, from, to]);
+
+  // Flatten to header + row items so FlashList can recycle both types.
+  const { items, total } = useMemo(() => {
+    const out: Item[] = [];
+    let sum = 0;
+    let header: Extract<Item, { kind: 'h' }> | null = null;
+    for (const tx of data ?? []) {
+      const signed = tx.type === 'INCOME' ? tx.amount : -tx.amount;
+      sum += signed;
+      if (!header || header.date !== tx.date) {
+        header = { kind: 'h', date: tx.date, net: 0 };
+        out.push(header);
+      }
+      header.net += signed;
+      out.push({ kind: 't', tx });
+    }
+    return { items: out, total: sum };
+  }, [data]);
+
+  const onPress = useCallback((tx: Transaction) => nav.navigate('RecordDetail', { id: tx.id }), [nav]);
+  const onLongPress = useCallback((tx: Transaction) => confirmDelete(tx), [confirmDelete]);
+
+  const cats = all.filter(c => !type || c.type === type);
+  const filtered = !!(search || type || categoryId != null || from || to);
+  const setT = (v?: TxType) => {
+    setType(v);
+    setCategoryId(undefined);
+  };
+
+  return (
+    <HeroScreen
+      scroll={false}
+      title={t('historyTitle')}
+      hero={
+        <View style={{ gap: space.md }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.heroSoft, borderRadius: radius.pill, paddingHorizontal: space.lg, minHeight: 46 }}>
+            <Icon name="magnify" size={20} color={colors.heroMuted} />
+            <TextInput
+              value={search}
+              onChangeText={setSearch}
+              placeholder={t('searchNotes')}
+              placeholderTextColor={colors.heroMuted}
+              style={{ flex: 1, fontFamily: font.regular, fontSize: 15, color: colors.heroText }}
+            />
+            {!!search && <Icon name="close-circle" size={18} color={colors.heroMuted} onPress={() => setSearch('')} />}
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
+            <Chip label={t('all')} on={!type} onPress={() => setT(undefined)} color={colors.accentDark} />
+            <Chip label={t('income')} on={type === 'INCOME'} onPress={() => setT('INCOME')} color={colors.income} />
+            <Chip label={t('expense')} on={type === 'EXPENSE'} onPress={() => setT('EXPENSE')} color={colors.expense} />
+            <Chip label={from ? `${t('from')} ${i.date(from)}` : `${t('from')}…`} on={!!from} color={colors.purple} onPress={() => (from ? setFrom(undefined) : setPicking('from'))} />
+            <Chip label={to ? `${t('to')} ${i.date(to)}` : `${t('to')}…`} on={!!to} color={colors.purple} onPress={() => (to ? setTo(undefined) : setPicking('to'))} />
+          </ScrollView>
+        </View>
+      }>
+      <View style={{ flex: 1 }}>
+        <View style={{ paddingHorizontal: space.lg, gap: space.sm }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
+            {cats.map(c => (
+              <Chip
+                key={c.id}
+                label={i.cat(c) + (c.archived ? ` (${t('archived')})` : '')}
+                on={categoryId === c.id}
+                color={c.color}
+                onPress={() => setCategoryId(categoryId === c.id ? undefined : c.id)}
+              />
+            ))}
+          </ScrollView>
+          {filtered && (
+            <Txt size={12} color={colors.muted}>
+              {t('matchCount', { n: data?.length ?? 0, v: formatTHB(total, { sign: true }) })}
+            </Txt>
+          )}
+        </View>
+        <FlashList
+          data={items}
+          keyExtractor={it => (it.kind === 'h' ? 'h' + it.date : String(it.tx.id))}
+          getItemType={it => it.kind}
+          contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.xxl }}
+          renderItem={({ item }) =>
+            item.kind === 'h' ? (
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: space.lg, paddingBottom: 4 }}>
+                <Txt w="bold" size={13} color={colors.muted}>
+                  {i.longDate(item.date)}
+                </Txt>
+                <Txt w="semibold" size={13} color={item.net >= 0 ? colors.income : colors.text}>
+                  {formatTHB(item.net, { sign: true })}
+                </Txt>
+              </View>
+            ) : (
+              <TransactionRow tx={item.tx} onPress={onPress} onLongPress={onLongPress} />
+            )
+          }
+          ListEmptyComponent={data ? <EmptyState icon="history" text={filtered ? t('noMatch') : t('noRecords')} /> : null}
+        />
+      </View>
+
+      {picking && (
+        <DateTimePicker
+          value={fromISODate((picking === 'from' ? from : to) ?? toISODate(new Date()))}
+          mode="date"
+          onChange={(_, d) => {
+            const which = picking;
+            setPicking(null);
+            if (d) (which === 'from' ? setFrom : setTo)(toISODate(d));
+          }}
+        />
+      )}
+      <Pressable
+        onPress={() => nav.navigate('RecordEdit')}
+        style={{ position: 'absolute', right: space.lg, bottom: space.lg, width: 60, height: 60, borderRadius: 30, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', elevation: 4 }}>
+        <Icon name="plus" size={30} color={colors.hero} />
+      </Pressable>
+    </HeroScreen>
+  );
+}

@@ -1,0 +1,206 @@
+// Lightweight charts: bars are plain Views, donut/area are a few SVG paths.
+// Data sizes here are tiny (<= 31 points), so this beats a full chart lib on startup and memory.
+import React, { memo, useId, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import Svg, { Circle, Defs, LinearGradient, Line, Path, Stop } from 'react-native-svg';
+import { colors, space } from '../theme';
+import { compactTHB, formatTHB } from '../utils/format';
+import { Txt } from './ui';
+
+export interface BarDatum {
+  label: string;
+  income: number;
+  expense: number;
+}
+
+/** Paired income/expense bars. Tap a column to see its values. */
+export const PairBarChart = memo(function PairBarChart({
+  data,
+  height = 150,
+  title,
+}: {
+  data: BarDatum[];
+  height?: number;
+  title?: (d: BarDatum) => string;
+}) {
+  const [sel, setSel] = useState<number | null>(null);
+  const max = Math.max(1, ...data.map(d => Math.max(d.income, d.expense)));
+  const thin = data.length > 14;
+  const picked = sel != null ? data[sel] : null;
+  return (
+    <View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: space.sm, minHeight: 20 }}>
+        {picked ? (
+          <>
+            <Txt w="semibold" size={12}>
+              {title ? title(picked) : picked.label}
+            </Txt>
+            <Txt size={12} color={colors.income}>
+              +{formatTHB(picked.income)}{' '}
+              <Txt size={12} color={colors.expense}>
+                -{formatTHB(picked.expense)}
+              </Txt>
+            </Txt>
+          </>
+        ) : (
+          <Txt size={11} color={colors.muted}>
+            max {compactTHB(max)}
+          </Txt>
+        )}
+      </View>
+      <View style={{ height, flexDirection: 'row', alignItems: 'flex-end', gap: thin ? 2 : 6 }}>
+        {data.map((d, i) => {
+          const dim = sel != null && sel !== i;
+          return (
+            <Pressable
+              key={i}
+              onPress={() => setSel(sel === i ? null : i)}
+              style={{ flex: 1, height: '100%', flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: thin ? 1 : 2, opacity: dim ? 0.35 : 1 }}>
+              <View style={{ flex: 1, maxWidth: 12, height: `${(d.income / max) * 100}%`, minHeight: d.income ? 2 : 0, backgroundColor: colors.accent, borderRadius: 3 }} />
+              <View style={{ flex: 1, maxWidth: 12, height: `${(d.expense / max) * 100}%`, minHeight: d.expense ? 2 : 0, backgroundColor: colors.hero, borderRadius: 3 }} />
+            </Pressable>
+          );
+        })}
+      </View>
+      <View style={{ height: 1, backgroundColor: colors.border }} />
+      {thin ? (
+        // Long series: a few evenly spaced labels instead of one per (narrow) column.
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
+          {[0, 7, 14, 21, data.length - 1].filter(i => i < data.length).map(i => (
+            <Txt key={i} size={10} color={colors.muted}>
+              {data[i].label}
+            </Txt>
+          ))}
+        </View>
+      ) : (
+        <View style={{ flexDirection: 'row', gap: 6, marginTop: 4 }}>
+          {data.map((d, i) => (
+            <Txt key={i} size={10} color={colors.muted} style={{ flex: 1, textAlign: 'center' }} numberOfLines={1}>
+              {d.label}
+            </Txt>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+});
+
+export function Legend({ incomeLabel, expenseLabel }: { incomeLabel: string; expenseLabel: string }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: space.lg, marginTop: space.md }}>
+      {[
+        [incomeLabel, colors.accent],
+        [expenseLabel, colors.hero],
+      ].map(([l, c]) => (
+        <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: c }} />
+          <Txt size={12} color={colors.muted}>
+            {l}
+          </Txt>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Donut from category totals. */
+export const Donut = memo(function Donut({
+  items,
+  size = 180,
+  stroke = 26,
+  center,
+}: {
+  items: { value: number; color: string }[];
+  size?: number;
+  stroke?: number;
+  center?: React.ReactNode;
+}) {
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const total = items.reduce((n, i) => n + i.value, 0) || 1;
+  const lens = items.map(it => (it.value / total) * c);
+  const starts = lens.map((_, i) => lens.slice(0, i).reduce((a, b) => a + b, 0));
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.bg} strokeWidth={stroke} fill="none" />
+        {items.map((it, i) => {
+          const len = lens[i];
+          const gap = items.length > 1 ? Math.min(3, len / 3) : 0;
+          return (
+            <Circle
+              key={i}
+              cx={size / 2}
+              cy={size / 2}
+              r={r}
+              stroke={it.color}
+              strokeWidth={stroke}
+              fill="none"
+              strokeDasharray={`${Math.max(0, len - gap)} ${c}`}
+              strokeDashoffset={-starts[i]}
+            />
+          );
+        })}
+      </Svg>
+      {center}
+    </View>
+  );
+});
+
+/** Area line with a zero baseline (balance can go negative). */
+export const AreaLine = memo(function AreaLine({
+  values,
+  labels,
+  width,
+  height = 150,
+}: {
+  values: number[];
+  labels: string[];
+  width: number;
+  height?: number;
+}) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  if (values.length === 0 || width <= 0) return <View style={{ height }} />;
+  const pad = 6;
+  const min = Math.min(0, ...values);
+  const max = Math.max(1, ...values);
+  const span = max - min || 1;
+  const x = (i: number) => (values.length === 1 ? width / 2 : pad + (i * (width - pad * 2)) / (values.length - 1));
+  const y = (v: number) => pad + ((max - v) / span) * (height - pad * 2);
+  const pts = values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
+  const line = 'M' + pts.join(' L');
+  const area = `${line} L${x(values.length - 1).toFixed(1)},${y(min)} L${x(0).toFixed(1)},${y(min)} Z`;
+  const last = values[values.length - 1];
+  return (
+    <View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Txt size={11} color={colors.muted}>
+          {compactTHB(max)}
+        </Txt>
+        <Txt w="bold" size={13} color={last < 0 ? colors.expense : colors.income}>
+          {formatTHB(last)}
+        </Txt>
+      </View>
+      <Svg width={width} height={height}>
+        <Defs>
+          <LinearGradient id={'area' + uid} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={colors.accent} stopOpacity="0.45" />
+            <Stop offset="1" stopColor={colors.accent} stopOpacity="0.02" />
+          </LinearGradient>
+        </Defs>
+        <Line x1={0} x2={width} y1={y(0)} y2={y(0)} stroke={colors.border} strokeDasharray="4 4" />
+        <Path d={area} fill={`url(#area${uid})`} />
+        <Path d={line} stroke={colors.accentDark} strokeWidth={2.5} fill="none" strokeLinejoin="round" />
+        <Circle cx={x(values.length - 1)} cy={y(last)} r={4.5} fill={colors.accentDark} stroke="#fff" strokeWidth={2} />
+      </Svg>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Txt size={10} color={colors.muted}>
+          {labels[0]}
+        </Txt>
+        <Txt size={10} color={colors.muted}>
+          {labels[labels.length - 1]}
+        </Txt>
+      </View>
+    </View>
+  );
+});

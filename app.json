@@ -1,0 +1,68 @@
+{
+  "expo": {
+    "name": "MoneyJod",
+    "slug": "moneyjod",
+    "version": "2.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#141618",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.moneyjod.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#141618",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "versionCode": 2,
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
+      "runtimeVersion": {
+        "policy": "appVersion"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "experiments": {
+      "reactCompiler": true
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-image",
+      "@react-native-community/datetimepicker",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "MoneyJod uses the camera to attach receipt photos to records.",
+          "photosPermission": "MoneyJod lets you attach photos to records."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#141618",
+          "resizeMode": "contain"
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "b4767a63-fdb9-47c4-be2b-b9ed368125e1"
+      }
+    },
+    "owner": "sutapannakulw",
+    "updates": {
+      "url": "https://u.expo.dev/b4767a63-fdb9-47c4-be2b-b9ed368125e1"
+    }
+  }
+}
