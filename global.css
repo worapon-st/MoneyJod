@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* MoneyJod palette: lime #CEF62E, ink #201F1F, white, mint #30E48D, sky #61A4F4 */
+@layer base {
+  :root {
+    --background: 60 6% 95%;
+    --foreground: 0 2% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 2% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 2% 12%;
+    --primary: 0 2% 12%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 60 4% 89%;
+    --secondary-foreground: 0 2% 12%;
+    --muted: 60 4% 89%;
+    --muted-foreground: 60 2% 53%;
+    --accent: 73 92% 57%;
+    --accent-foreground: 0 2% 12%;
+    --destructive: 0 84% 62%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 60 5% 88%;
+    --input: 60 5% 88%;
+    --ring: 0 2% 12%;
+    --radius: 1.25rem;
+  }
+}

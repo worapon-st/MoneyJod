@@ -56,8 +56,8 @@ export const PairBarChart = memo(function PairBarChart({
               key={i}
               onPress={() => setSel(sel === i ? null : i)}
               style={{ flex: 1, height: '100%', flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: thin ? 1 : 2, opacity: dim ? 0.35 : 1 }}>
-              <View style={{ flex: 1, maxWidth: 12, height: `${(d.income / max) * 100}%`, minHeight: d.income ? 2 : 0, backgroundColor: colors.accent, borderRadius: 3 }} />
-              <View style={{ flex: 1, maxWidth: 12, height: `${(d.expense / max) * 100}%`, minHeight: d.expense ? 2 : 0, backgroundColor: colors.hero, borderRadius: 3 }} />
+              <View style={{ flex: 1, maxWidth: 14, height: `${(d.income / max) * 100}%`, minHeight: d.income ? 2 : 0, backgroundColor: colors.mint, borderRadius: 6 }} />
+              <View style={{ flex: 1, maxWidth: 14, height: `${(d.expense / max) * 100}%`, minHeight: d.expense ? 2 : 0, backgroundColor: colors.ink, borderRadius: 6 }} />
             </Pressable>
           );
         })}
@@ -89,11 +89,11 @@ export function Legend({ incomeLabel, expenseLabel }: { incomeLabel: string; exp
   return (
     <View style={{ flexDirection: 'row', gap: space.lg, marginTop: space.md }}>
       {[
-        [incomeLabel, colors.accent],
-        [expenseLabel, colors.hero],
+        [incomeLabel, colors.mint],
+        [expenseLabel, colors.ink],
       ].map(([l, c]) => (
         <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: c }} />
+          <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c }} />
           <Txt size={12} color={colors.muted}>
             {l}
           </Txt>
@@ -103,11 +103,11 @@ export function Legend({ incomeLabel, expenseLabel }: { incomeLabel: string; exp
   );
 }
 
-/** Donut from category totals. */
+/** Half-ring gauge from category totals; `center` sits under the arc. */
 export const Donut = memo(function Donut({
   items,
-  size = 180,
-  stroke = 26,
+  size = 260,
+  stroke = 44,
   center,
 }: {
   items: { value: number; color: string }[];
@@ -116,33 +116,37 @@ export const Donut = memo(function Donut({
   center?: React.ReactNode;
 }) {
   const r = (size - stroke) / 2;
+  const half = Math.PI * r;
   const c = 2 * Math.PI * r;
   const total = items.reduce((n, i) => n + i.value, 0) || 1;
-  const lens = items.map(it => (it.value / total) * c);
+  const lens = items.map(it => (it.value / total) * half);
   const starts = lens.map((_, i) => lens.slice(0, i).reduce((a, b) => a + b, 0));
+  const cx = size / 2;
+  const h = size / 2 + stroke / 2;
   return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
-        <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.bg} strokeWidth={stroke} fill="none" />
+    <View style={{ width: size, height: h, alignItems: 'center', justifyContent: 'flex-end' }}>
+      <Svg width={size} height={h} style={{ position: 'absolute', top: 0 }}>
+        <Circle cx={cx} cy={cx} r={r} stroke={colors.track} strokeWidth={stroke} fill="none" strokeDasharray={`${half} ${c}`} transform={`rotate(180 ${cx} ${cx})`} />
         {items.map((it, i) => {
           const len = lens[i];
-          const gap = items.length > 1 ? Math.min(3, len / 3) : 0;
+          const gap = items.length > 1 ? Math.min(4, len / 3) : 0;
           return (
             <Circle
               key={i}
-              cx={size / 2}
-              cy={size / 2}
+              cx={cx}
+              cy={cx}
               r={r}
               stroke={it.color}
               strokeWidth={stroke}
               fill="none"
               strokeDasharray={`${Math.max(0, len - gap)} ${c}`}
               strokeDashoffset={-starts[i]}
+              transform={`rotate(180 ${cx} ${cx})`}
             />
           );
         })}
       </Svg>
-      {center}
+      <View style={{ alignItems: 'center', paddingBottom: 4 }}>{center}</View>
     </View>
   );
 });
@@ -184,14 +188,14 @@ export const AreaLine = memo(function AreaLine({
       <Svg width={width} height={height}>
         <Defs>
           <LinearGradient id={'area' + uid} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={colors.accent} stopOpacity="0.45" />
-            <Stop offset="1" stopColor={colors.accent} stopOpacity="0.02" />
+            <Stop offset="0" stopColor={colors.lime} stopOpacity="0.7" />
+            <Stop offset="1" stopColor={colors.lime} stopOpacity="0.05" />
           </LinearGradient>
         </Defs>
         <Line x1={0} x2={width} y1={y(0)} y2={y(0)} stroke={colors.border} strokeDasharray="4 4" />
         <Path d={area} fill={`url(#area${uid})`} />
-        <Path d={line} stroke={colors.accentDark} strokeWidth={2.5} fill="none" strokeLinejoin="round" />
-        <Circle cx={x(values.length - 1)} cy={y(last)} r={4.5} fill={colors.accentDark} stroke="#fff" strokeWidth={2} />
+        <Path d={line} stroke={colors.ink} strokeWidth={2.5} fill="none" strokeLinejoin="round" />
+        <Circle cx={x(values.length - 1)} cy={y(last)} r={4.5} fill={colors.ink} stroke={colors.lime} strokeWidth={2} />
       </Svg>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <Txt size={10} color={colors.muted}>

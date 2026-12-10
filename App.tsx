@@ -1,7 +1,9 @@
+import './global.css';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { PortalHost } from '@rn-primitives/portal';
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -48,7 +50,7 @@ function Tabs() {
 
 const navTheme = {
   ...DefaultTheme,
-  colors: { ...DefaultTheme.colors, primary: colors.accentDark, background: colors.bg, card: colors.sheet, text: colors.text },
+  colors: { ...DefaultTheme.colors, primary: colors.ink, background: colors.bg, card: colors.sheet, text: colors.text },
 };
 
 export default function App() {
@@ -63,8 +65,8 @@ export default function App() {
 
   if (!fontsLoaded || !dbReady) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.hero, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator color={colors.accent} size="large" />
+      <View style={{ flex: 1, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator color={colors.lime} size="large" />
       </View>
     );
   }
@@ -72,13 +74,13 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <I18nProvider>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
         <NavigationContainer theme={navTheme}>
           <Stack.Navigator
             screenOptions={{
               headerShadowVisible: false,
-              headerStyle: { backgroundColor: colors.sheet },
-              headerTitleStyle: { fontFamily: font.bold, fontSize: 18 },
+              headerStyle: { backgroundColor: colors.bg },
+              headerTitleStyle: { fontFamily: font.medium, fontSize: 18 },
               headerTintColor: colors.text,
               contentStyle: { backgroundColor: colors.bg },
             }}>
@@ -91,6 +93,7 @@ export default function App() {
             <Stack.Screen name="SheetSync" component={SheetSyncScreen} />
           </Stack.Navigator>
         </NavigationContainer>
+        <PortalHost />
       </I18nProvider>
     </SafeAreaProvider>
   );

@@ -1,12 +1,13 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Alert, Platform, ScrollView, TextInput, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useNavigation } from '@react-navigation/native';
 import { store, Transaction, TxType } from '../db';
 import { useCategories, useStoreQuery } from '../hooks/useStore';
 import { useI18n } from '../i18n';
-import { Chip, EmptyState, HeroScreen, Icon, TransactionRow, Txt } from '../components/ui';
+import { Chip, EmptyState, Icon, Screen, TransactionRow, Txt } from '../components/ui';
+import { PressScale } from '@/lib/motion';
 import { colors, font, radius, space } from '../theme';
 import { formatTHB, fromISODate, toISODate } from '../utils/format';
 import type { TabNav } from '../navigation';
@@ -76,33 +77,37 @@ export default function HistoryScreen() {
   };
 
   return (
-    <HeroScreen
+    <Screen
       scroll={false}
       title={t('historyTitle')}
       hero={
         <View style={{ gap: space.md }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.heroSoft, borderRadius: radius.pill, paddingHorizontal: space.lg, minHeight: 46 }}>
-            <Icon name="magnify" size={20} color={colors.heroMuted} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.sheet, borderRadius: radius.pill, paddingHorizontal: space.lg, minHeight: 52 }}>
+            <Icon name="magnify" size={20} color={colors.muted} />
             <TextInput
               value={search}
               onChangeText={setSearch}
               placeholder={t('searchNotes')}
-              placeholderTextColor={colors.heroMuted}
-              style={{ flex: 1, fontFamily: font.regular, fontSize: 15, color: colors.heroText }}
+              placeholderTextColor={colors.muted}
+              style={{ flex: 1, fontFamily: font.regular, fontSize: 15, color: colors.text }}
             />
-            {!!search && <Icon name="close-circle" size={18} color={colors.heroMuted} onPress={() => setSearch('')} />}
+            {!!search && (
+              <PressScale onPress={() => setSearch('')} accessibilityRole="button" accessibilityLabel={t('cancel')} hitSlop={8} style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="close-circle" size={18} color={colors.muted} />
+              </PressScale>
+            )}
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
-            <Chip label={t('all')} on={!type} onPress={() => setT(undefined)} color={colors.accentDark} />
+            <Chip label={t('all')} on={!type} onPress={() => setT(undefined)} />
             <Chip label={t('income')} on={type === 'INCOME'} onPress={() => setT('INCOME')} color={colors.income} />
             <Chip label={t('expense')} on={type === 'EXPENSE'} onPress={() => setT('EXPENSE')} color={colors.expense} />
-            <Chip label={from ? `${t('from')} ${i.date(from)}` : `${t('from')}…`} on={!!from} color={colors.purple} onPress={() => (from ? setFrom(undefined) : setPicking('from'))} />
-            <Chip label={to ? `${t('to')} ${i.date(to)}` : `${t('to')}…`} on={!!to} color={colors.purple} onPress={() => (to ? setTo(undefined) : setPicking('to'))} />
+            <Chip label={from ? `${t('from')} ${i.date(from)}` : `${t('from')}…`} on={!!from} color={colors.sky} onPress={() => (from ? setFrom(undefined) : setPicking('from'))} />
+            <Chip label={to ? `${t('to')} ${i.date(to)}` : `${t('to')}…`} on={!!to} color={colors.sky} onPress={() => (to ? setTo(undefined) : setPicking('to'))} />
           </ScrollView>
         </View>
       }>
-      <View style={{ flex: 1 }}>
-        <View style={{ paddingHorizontal: space.lg, gap: space.sm }}>
+      <View style={{ flex: 1, backgroundColor: colors.sheet, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: space.lg }}>
+        <View style={{ paddingHorizontal: space.lg + 4, gap: space.sm }}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
             {cats.map(c => (
               <Chip
@@ -124,14 +129,14 @@ export default function HistoryScreen() {
           data={items}
           keyExtractor={it => (it.kind === 'h' ? 'h' + it.date : String(it.tx.id))}
           getItemType={it => it.kind}
-          contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.xxl }}
+          contentContainerStyle={{ paddingHorizontal: space.lg + 4, paddingBottom: 96 }}
           renderItem={({ item }) =>
             item.kind === 'h' ? (
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: space.lg, paddingBottom: 4 }}>
-                <Txt w="bold" size={13} color={colors.muted}>
+                <Txt w="medium" size={13} color={colors.muted}>
                   {i.longDate(item.date)}
                 </Txt>
-                <Txt w="semibold" size={13} color={item.net >= 0 ? colors.income : colors.text}>
+                <Txt w="medium" size={13} color={item.net >= 0 ? colors.income : colors.text}>
                   {formatTHB(item.net, { sign: true })}
                 </Txt>
               </View>
@@ -154,11 +159,13 @@ export default function HistoryScreen() {
           }}
         />
       )}
-      <Pressable
+      <PressScale
         onPress={() => nav.navigate('RecordEdit')}
-        style={{ position: 'absolute', right: space.lg, bottom: space.lg, width: 60, height: 60, borderRadius: 30, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', elevation: 4 }}>
-        <Icon name="plus" size={30} color={colors.hero} />
-      </Pressable>
-    </HeroScreen>
+        accessibilityRole="button"
+        accessibilityLabel={t('newRecord')}
+        style={{ position: 'absolute', right: space.xl, bottom: space.lg, width: 60, height: 60, borderRadius: 30, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', elevation: 4 }}>
+        <Icon name="plus" size={30} color={colors.lime} />
+      </PressScale>
+    </Screen>
   );
 }

@@ -1,7 +1,8 @@
-// Web only: expo-sqlite runs SQLite as WebAssembly and needs these headers (SharedArrayBuffer).
 const { getDefaultConfig } = require('expo/metro-config');
+const { withNativeWind } = require('nativewind/metro');
 
 const config = getDefaultConfig(__dirname);
+// Web only: expo-sqlite runs SQLite as WebAssembly and needs these headers (SharedArrayBuffer).
 config.resolver.assetExts.push('wasm');
 config.server.enhanceMiddleware = middleware => (req, res, next) => {
   res.setHeader('Cross-Origin-Embedder-Policy', 'credentialless');
@@ -9,4 +10,4 @@ config.server.enhanceMiddleware = middleware => (req, res, next) => {
   return middleware(req, res, next);
 };
 
-module.exports = config;
+module.exports = withNativeWind(config, { input: './global.css', inlineRem: 16 });

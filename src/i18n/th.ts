@@ -24,6 +24,10 @@ export const th = {
   records: '{n} รายการ',
   noRecords: 'ยังไม่มีรายการ',
   // home
+  spentOfIncome: 'ใช้ไปแล้วจากรายรับ',
+  spentOf: 'จาก {v}',
+  noIncomeYet: 'ยังไม่มีรายรับเดือนนี้',
+  leftBalance: 'เงินคงเหลือ',
   homeTitle: 'กระเป๋าเงิน',
   thisMonth: 'เดือนนี้',
   balanceThisMonth: 'ยอดคงเหลือเดือนนี้',

@@ -4,9 +4,8 @@ import { Image } from 'expo-image';
 import { store } from '../db';
 import { useStoreQuery } from '../hooks/useStore';
 import { useI18n } from '../i18n';
-import { Button, CategoryIcon, Dashed, EmptyState, PillTag, Txt, st } from '../components/ui';
+import { Button, CategoryIcon, Card, Divider, EmptyState, Money, PillTag, Txt } from '../components/ui';
 import { colors, radius, space } from '../theme';
-import { formatTHB } from '../utils/format';
 import type { RootScreenProps } from '../navigation';
 import { useConfirmDelete } from './HistoryScreen';
 
@@ -23,27 +22,25 @@ export default function RecordDetailScreen({ route, navigation }: RootScreenProp
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: space.lg, gap: space.lg }}>
-      <View style={[st.card, { alignItems: 'center', gap: space.sm, paddingVertical: space.xl }]}>
+      <Card style={{ alignItems: 'center', gap: space.sm, paddingVertical: space.xl }}>
         <CategoryIcon icon={tx.catIcon} color={tx.catColor} size={64} />
         <PillTag label={cat(tx)} color={tx.catColor} />
-        <Txt w="bold" size={34} color={income ? colors.income : colors.text}>
-          {formatTHB(income ? tx.amount : -tx.amount, { sign: true })}
-        </Txt>
+        <Money value={income ? tx.amount : -tx.amount} sign size={40} color={income ? colors.income : colors.text} />
         <View style={{ alignSelf: 'stretch', marginTop: space.md, gap: space.sm }}>
-          <Dashed />
+          <Divider />
           {[
             [t(income ? 'income' : 'expense'), longDate(tx.date)],
             ...(tx.note ? [[t('note'), tx.note]] : []),
           ].map(([k, v]) => (
             <View key={k} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.lg, paddingVertical: 6 }}>
               <Txt color={colors.muted}>{k}</Txt>
-              <Txt w="semibold" style={{ flexShrink: 1, textAlign: 'right' }}>
+              <Txt w="medium" style={{ flexShrink: 1, textAlign: 'right' }}>
                 {v}
               </Txt>
             </View>
           ))}
         </View>
-      </View>
+      </Card>
 
       {tx.attachment && (
         <Pressable onPress={() => navigation.navigate('ImageViewer', { uri: tx.attachment! })}>

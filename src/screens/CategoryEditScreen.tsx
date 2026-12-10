@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { store, TxType } from '../db';
 import { useCategories } from '../hooks/useStore';
@@ -70,14 +70,14 @@ function CategoryForm({
         </View>
 
         <View>
-          <Txt w="semibold" style={st.label}>
+          <Txt w="medium" size={15} style={st.label}>
             {t('name')}
           </Txt>
           <TextInput value={name} onChangeText={setName} placeholder={t('namePlaceholder')} placeholderTextColor={colors.muted} style={st.input} maxLength={30} />
         </View>
 
         <View>
-          <Txt w="semibold" style={st.label}>
+          <Txt w="medium" size={15} style={st.label}>
             {t('color')}
           </Txt>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
@@ -90,7 +90,7 @@ function CategoryForm({
         </View>
 
         <View>
-          <Txt w="semibold" style={st.label}>
+          <Txt w="medium" size={15} style={st.label}>
             {t('icon')}
           </Txt>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
@@ -100,7 +100,7 @@ function CategoryForm({
                 <Pressable
                   key={i}
                   onPress={() => setIcon(i)}
-                  style={{ width: 50, height: 50, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? color + '22' : colors.bg, borderWidth: 2, borderColor: on ? color : 'transparent' }}>
+                  style={{ width: 52, height: 52, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? color + '22' : colors.bg, borderWidth: 2, borderColor: on ? color : 'transparent' }}>
                   <Icon name={i as IconName} size={24} color={on ? color : colors.muted} />
                 </Pressable>
               );
@@ -108,7 +108,7 @@ function CategoryForm({
           </View>
         </View>
       </ScrollView>
-      <View style={{ padding: space.lg, paddingBottom: Math.max(insets.bottom, space.lg), borderTopWidth: 1, borderColor: colors.border }}>
+      <View style={{ padding: space.lg, paddingBottom: Math.max(insets.bottom, space.lg), borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border }}>
         <Button title={t('save')} icon="check" onPress={save} />
       </View>
     </View>

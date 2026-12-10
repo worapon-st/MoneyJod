@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '../i18n';
-import { Button, Card, Dashed, Icon, Txt, st } from '../components/ui';
+import { Button, Card, Divider, Icon, Txt, st } from '../components/ui';
 import { colors, space } from '../theme';
 import { confirmDialog, infoDialog } from '../utils/dialog';
 import { isSheetUrl, setSheetUrl, syncNow, testUrl, useSync } from '../sync/sheets';
@@ -44,7 +44,7 @@ export default function SheetSyncScreen({ navigation }: RootScreenProps<'SheetSy
       : t('sheetNever');
 
   return (
-    <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.lg, paddingBottom: insets.bottom + space.xl }}>
+    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: space.lg, gap: space.lg, paddingBottom: insets.bottom + space.xl }}>
       <Txt size={14} color={colors.muted}>
         {t('sheetIntro')}
       </Txt>
@@ -53,14 +53,14 @@ export default function SheetSyncScreen({ navigation }: RootScreenProps<'SheetSy
         <Card style={{ gap: space.md }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
             <Icon name="check-circle" size={22} color={colors.income} />
-            <Txt w="bold" size={16} style={{ flex: 1 }}>
+            <Txt w="medium" size={16} style={{ flex: 1 }}>
               {t('sheetOn')}
             </Txt>
           </View>
           <Txt size={13} color={colors.muted} numberOfLines={1}>
             {sync.url.replace(/^(https:\/\/[^/]+\/).*(.{6}\/exec)$/, '$1…$2')}
           </Txt>
-          <Dashed />
+          <Divider />
           <Txt size={14}>{status}</Txt>
           {sync.pending > 0 && !sync.running && (
             <Txt size={13} color={colors.warning}>
@@ -84,7 +84,7 @@ export default function SheetSyncScreen({ navigation }: RootScreenProps<'SheetSy
         </Card>
       ) : (
         <Card style={{ gap: space.md }}>
-          <Txt w="semibold">{t('sheetUrl')}</Txt>
+          <Txt w="medium">{t('sheetUrl')}</Txt>
           <TextInput
             value={draft}
             onChangeText={setDraft}
@@ -103,7 +103,7 @@ export default function SheetSyncScreen({ navigation }: RootScreenProps<'SheetSy
       )}
 
       <Card style={{ gap: space.sm }}>
-        <Txt w="bold" size={16}>
+        <Txt w="medium" size={16}>
           {t('sheetHowTitle')}
         </Txt>
         <Txt size={14} color={colors.muted} style={{ lineHeight: 22 }}>

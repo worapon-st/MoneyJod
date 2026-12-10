@@ -1,0 +1,65 @@
+// Small motion layer in the spirit of Animate UI: springy press, enter-once, count-up.
+import React, { useEffect, useRef, useState } from 'react';
+import { Pressable, type PressableProps } from 'react-native';
+import Animated, { FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
+import { cssInterop } from 'nativewind';
+
+const AnimatedPressableBase = Animated.createAnimatedComponent(Pressable);
+cssInterop(AnimatedPressableBase, { className: 'style' });
+
+const SPRING = { damping: 18, stiffness: 320, mass: 0.6 };
+
+/** Pressable that dips to `scale` while held and springs back. */
+export function PressScale({ scale = 0.96, onPressIn, onPressOut, style, ...rest }: PressableProps & { scale?: number; className?: string }) {
+  const s = useSharedValue(1);
+  const anim = useAnimatedStyle(() => ({ transform: [{ scale: s.get() }] }));
+  return (
+    <AnimatedPressableBase
+      {...rest}
+      onPressIn={e => {
+        s.set(withSpring(scale, SPRING));
+        onPressIn?.(e);
+      }}
+      onPressOut={e => {
+        s.set(withSpring(1, SPRING));
+        onPressOut?.(e);
+      }}
+      style={[style as never, anim]}
+    />
+  );
+}
+
+/** Fades up once when mounted; `i` staggers siblings. */
+export function Enter({ i = 0, children, className, style }: { i?: number; children: React.ReactNode; className?: string; style?: object }) {
+  return (
+    <Animated.View entering={FadeInDown.delay(i * 60).springify().damping(20).stiffness(180)} className={className} style={style}>
+      {children}
+    </Animated.View>
+  );
+}
+
+/** Counts from the last shown value to `value` over ~600 ms. */
+export function useCountUp(value: number, ms = 600) {
+  const reduced = useReducedMotion();
+  const [shown, setShown] = useState(value);
+  const from = useRef(value);
+  useEffect(() => {
+    if (reduced) {
+      from.current = value;
+      return;
+    }
+    const start = from.current;
+    const t0 = Date.now();
+    let raf = 0;
+    const tick = () => {
+      const p = Math.min(1, (Date.now() - t0) / ms);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setShown(Math.round(start + (value - start) * eased));
+      if (p < 1) raf = requestAnimationFrame(tick);
+      else from.current = value;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, ms, reduced]);
+  return reduced ? value : shown;
+}

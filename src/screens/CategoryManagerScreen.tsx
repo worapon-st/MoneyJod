@@ -3,7 +3,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { store, Category, TxType } from '../db';
 import { useCategories } from '../hooks/useStore';
 import { useI18n } from '../i18n';
-import { Button, CategoryIcon, Dashed, Icon, Segmented, Txt } from '../components/ui';
+import { Button, CategoryIcon, Divider, Icon, Segmented, Txt } from '../components/ui';
 import { colors, space } from '../theme';
 import { confirmDialog, infoDialog } from '../utils/dialog';
 import type { RootScreenProps } from '../navigation';
@@ -44,21 +44,21 @@ export default function CategoryManagerScreen({ navigation }: RootScreenProps<'C
       <View>
         {list.map((c, i) => (
           <View key={c.id}>
-            {i > 0 && <Dashed />}
+            {i > 0 && <Divider />}
             <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 60 }}>
               <Pressable onPress={() => navigation.navigate('CategoryEdit', { id: c.id, type })} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56 }}>
                 <CategoryIcon icon={c.icon} color={c.color} />
-                <Txt w="semibold" size={15} style={{ flex: 1 }} numberOfLines={1}>
+                <Txt w="medium" size={15} style={{ flex: 1 }} numberOfLines={1}>
                   {cat(c)}
                 </Txt>
               </Pressable>
-              <Pressable onPress={() => move(i, -1)} hitSlop={4} style={{ padding: 10 }}>
+              <Pressable onPress={() => move(i, -1)} accessibilityLabel="Move up" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="chevron-up" size={22} color={i === 0 ? colors.border : colors.muted} />
               </Pressable>
-              <Pressable onPress={() => move(i, 1)} hitSlop={4} style={{ padding: 10 }}>
+              <Pressable onPress={() => move(i, 1)} accessibilityLabel="Move down" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="chevron-down" size={22} color={i === list.length - 1 ? colors.border : colors.muted} />
               </Pressable>
-              <Pressable onPress={() => remove(c)} hitSlop={4} style={{ padding: 10 }}>
+              <Pressable onPress={() => remove(c)} accessibilityLabel={t('remove')} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="trash-can-outline" size={21} color={colors.expense} />
               </Pressable>
             </View>
@@ -69,7 +69,7 @@ export default function CategoryManagerScreen({ navigation }: RootScreenProps<'C
 
       {archived.length > 0 && (
         <View style={{ gap: space.sm }}>
-          <Txt w="bold" color={colors.muted}>
+          <Txt w="medium" color={colors.muted}>
             {t('archived')}
           </Txt>
           {archived.map(c => (
@@ -77,7 +77,7 @@ export default function CategoryManagerScreen({ navigation }: RootScreenProps<'C
               <CategoryIcon icon={c.icon} color={c.color} />
               <Txt style={{ flex: 1 }}>{cat(c)}</Txt>
               <Pressable onPress={() => store.restoreCategory(c.id)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}>
-                <Txt w="bold" color={colors.accentDark}>
+                <Txt w="medium" color={colors.ink} style={{ textDecorationLine: 'underline' }}>
                   {t('restore')}
                 </Txt>
               </Pressable>

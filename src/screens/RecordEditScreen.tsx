@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image';
@@ -8,6 +8,7 @@ import { PickedImage, store, TxType } from '../db';
 import { useCategories } from '../hooks/useStore';
 import { useI18n } from '../i18n';
 import { Button, CategoryIcon, Icon, Segmented, st, Txt } from '../components/ui';
+import { PressScale } from '@/lib/motion';
 import { colors, font, radius, space } from '../theme';
 import { fromISODate, parseBahtToSatang, satangToInput, toISODate } from '../utils/format';
 import type { RootScreenProps } from '../navigation';
@@ -118,26 +119,26 @@ export default function RecordEditScreen({ route, navigation }: RootScreenProps<
             placeholder="0.00"
             placeholderTextColor={colors.faint}
             autoFocus={!editId && !route.params?.camera}
-            style={{ fontFamily: font.bold, fontSize: 44, color: accent, textAlign: 'center', minWidth: 200, paddingVertical: 4 }}
+            style={{ fontFamily: font.medium, fontSize: 52, letterSpacing: -1, color: accent, textAlign: 'center', minWidth: 200, paddingVertical: 4 }}
           />
         </View>
 
         <View>
-          <Txt w="semibold" style={st.label}>
+          <Txt w="medium" size={15} style={st.label}>
             {t('category')}
           </Txt>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: space.md }}>
             {choices.map(c => {
               const on = c.id === categoryId;
               return (
-                <Pressable key={c.id} onPress={() => setCategoryId(c.id)} style={{ width: '25%', alignItems: 'center', gap: 6 }}>
-                  <View style={{ borderRadius: 30, borderWidth: 2.5, borderColor: on ? colors.accent : 'transparent', padding: 2 }}>
+                <PressScale key={c.id} onPress={() => setCategoryId(c.id)} accessibilityRole="button" accessibilityState={{ selected: on }} style={{ width: '25%', alignItems: 'center', gap: 6 }}>
+                  <View style={{ borderRadius: 30, borderWidth: 2.5, borderColor: on ? colors.ink : 'transparent', padding: 2 }}>
                     <CategoryIcon icon={c.icon} color={c.color} size={48} />
                   </View>
-                  <Txt w={on ? 'bold' : 'regular'} size={12} numberOfLines={1} style={{ maxWidth: '92%' }}>
+                  <Txt w={on ? 'medium' : 'regular'} size={12} numberOfLines={1} style={{ maxWidth: '92%' }}>
                     {cat(c)}
                   </Txt>
-                </Pressable>
+                </PressScale>
               );
             })}
           </View>
@@ -169,7 +170,7 @@ export default function RecordEditScreen({ route, navigation }: RootScreenProps<
         </View>
 
         <View>
-          <Txt w="semibold" style={st.label}>
+          <Txt w="medium" size={15} style={st.label}>
             {t('image')}
           </Txt>
           {imageUri ? (
@@ -196,7 +197,7 @@ export default function RecordEditScreen({ route, navigation }: RootScreenProps<
           )}
         </View>
       </ScrollView>
-      <View style={{ padding: space.lg, paddingBottom: Math.max(insets.bottom, space.lg), borderTopWidth: 1, borderColor: colors.border }}>
+      <View style={{ padding: space.lg, paddingBottom: Math.max(insets.bottom, space.lg), borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border }}>
         <Button title={saving ? t('saving') : t('save')} icon="check" onPress={save} disabled={saving} variant={type === 'INCOME' ? 'primary' : 'dark'} />
       </View>
     </KeyboardAvoidingView>
