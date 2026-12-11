@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Updates from 'expo-updates';
+import { store } from '../db';
 import { useI18n } from '../i18n';
 import { Icon, Txt } from './ui';
 import { PressScale } from '@/lib/motion';
@@ -37,6 +38,27 @@ export function useUpdateBannerShown() {
   );
 }
 
+const KEY_SEEN = 'lastUpdateId';
+
+/** True for 4 s on the first launch of a newly applied OTA update (not on a fresh APK install). */
+function useJustUpdated() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (!Updates.isEnabled) return;
+    const current = Updates.isEmbeddedLaunch ? 'embedded' : (Updates.updateId ?? 'embedded');
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    store.getSetting(KEY_SEEN).then(seen => {
+      if (seen === current) return;
+      store.setSetting(KEY_SEEN, current);
+      if (current === 'embedded') return;
+      setOn(true);
+      timer = setTimeout(() => setOn(false), 4000);
+    });
+    return () => clearTimeout(timer);
+  }, []);
+  return on;
+}
+
 /**
  * expo-updates downloads new versions in the background on launch. Once one is downloaded
  * (isUpdatePending), offer a restart instead of waiting for the next cold start.
@@ -48,13 +70,46 @@ export function UpdateBanner() {
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const visible = isUpdatePending && !hidden;
+  const justUpdated = useJustUpdated();
 
   useEffect(() => {
-    setShown(visible);
+    setShown(visible || justUpdated);
     return () => setShown(false);
-  }, [visible]);
+  }, [visible, justUpdated]);
 
-  if (!visible) return null;
+  if (!visible) {
+    if (!justUpdated) return null;
+    return (
+      <Animated.View
+        entering={FadeInUp.springify().damping(20)}
+        exiting={FadeOutUp.duration(180)}
+        pointerEvents="none"
+        style={{ position: 'absolute', top: insets.top + 8, left: 16, right: 16 }}>
+        <View
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+            minHeight: 60,
+            backgroundColor: colors.ink,
+            borderRadius: radius.pill,
+            paddingHorizontal: 18,
+            shadowColor: '#000',
+            shadowOpacity: 0.18,
+            shadowRadius: 12,
+            shadowOffset: { width: 0, height: 4 },
+            elevation: 6,
+          }}>
+          <Icon name="check-circle" size={20} color={colors.mint} />
+          <Txt w="medium" size={14} color={colors.onInk} style={{ flex: 1 }} numberOfLines={2}>
+            {t('updateDone')}
+          </Txt>
+        </View>
+      </Animated.View>
+    );
+  }
 
   const restart = async () => {
     haptic.light();

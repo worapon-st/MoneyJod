@@ -91,7 +91,8 @@ const buttonTextVariants = cva(
   }
 );
 
-type ButtonProps = React.ComponentProps<typeof Pressable> & React.RefAttributes<typeof Pressable> & VariantProps<typeof buttonVariants>;
+// style must be a plain style, not a function: see PressScale.
+type ButtonProps = Omit<React.ComponentProps<typeof PressScale>, 'scale'> & React.RefAttributes<typeof Pressable> & VariantProps<typeof buttonVariants>;
 
 function Button({ className, variant, size, ...props }: ButtonProps) {
   return (

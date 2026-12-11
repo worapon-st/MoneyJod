@@ -1,30 +1,38 @@
 // Small motion layer in the spirit of Animate UI: springy press, enter-once, count-up.
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, type PressableProps } from 'react-native';
+import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
-import { cssInterop } from 'nativewind';
-
-const AnimatedPressableBase = Animated.createAnimatedComponent(Pressable);
-cssInterop(AnimatedPressableBase, { className: 'style' });
 
 const SPRING = { damping: 18, stiffness: 320, mass: 0.6 };
 
-/** Pressable that dips to `scale` while held and springs back. */
-export function PressScale({ scale = 0.96, onPressIn, onPressOut, style, ...rest }: PressableProps & { scale?: number; className?: string }) {
-  const s = useSharedValue(1);
-  const anim = useAnimatedStyle(() => ({ transform: [{ scale: s.get() }] }));
+/**
+ * Pressable that dips to `scale` while held.
+ * Built on React Native's own Pressable on purpose: NativeWind styles it natively. A Reanimated
+ * animated Pressable registered with cssInterop lost ALL its styling on Android (className and
+ * style), which collapsed every row, button and tab into a vertical stack. Web hid the bug.
+ * `style` stays a plain style (never a function): NativeWind can't merge a style function with
+ * a className, and drops the styles when it gets one.
+ */
+export function PressScale({
+  scale = 0.96,
+  style,
+  onPressIn,
+  onPressOut,
+  ...rest
+}: Omit<PressableProps, 'style'> & { style?: StyleProp<ViewStyle>; scale?: number; className?: string }) {
+  const [pressed, setPressed] = useState(false);
   return (
-    <AnimatedPressableBase
+    <Pressable
       {...rest}
       onPressIn={e => {
-        s.set(withSpring(scale, SPRING));
+        setPressed(true);
         onPressIn?.(e);
       }}
       onPressOut={e => {
-        s.set(withSpring(1, SPRING));
+        setPressed(false);
         onPressOut?.(e);
       }}
-      style={[style as never, anim]}
+      style={[style, pressed && { transform: [{ scale }] }]}
     />
   );
 }
