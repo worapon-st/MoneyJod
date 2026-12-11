@@ -12,7 +12,7 @@ import { Badge } from '@/components/base/badge';
 import { Separator } from '@/components/base/separator';
 import { cn } from '@/lib/utils';
 import { PressScale, useCountUp } from '@/lib/motion';
-import { colors, font, radius, touch } from '../theme';
+import { colors, font, onAccent, radius, touch } from '../theme';
 import { formatTHB } from '../utils/format';
 import { useI18n } from '../i18n';
 import type { CategoryTotal, Transaction } from '../db';
@@ -191,7 +191,7 @@ export function IconButton({
   size?: number;
 }) {
   const bg = { ink: colors.ink, light: colors.sheet, lime: colors.lime }[tone];
-  const fg = tone === 'ink' ? colors.onInk : colors.ink;
+  const fg = tone === 'ink' ? colors.onInk : tone === 'lime' ? onAccent : colors.text;
   return (
     <PressScale
       onPress={onPress}
@@ -222,7 +222,8 @@ export const Hatch = memo(function Hatch({ color = colors.faint }: { color?: str
 });
 
 /** Thick pill bar: ink fill grows in, the rest is hatched. */
-export function Meter({ pct, height = 52, fill = colors.ink, track = colors.sheet }: { pct: number; height?: number; fill?: string; track?: string }) {
+/** Lives on the lime SpentCard, so its colours don't follow the theme. */
+export function Meter({ pct, height = 52, fill = onAccent, track = '#FFFFFF' }: { pct: number; height?: number; fill?: string; track?: string }) {
   const w = useSharedValue(0);
   useEffect(() => {
     w.set(withTiming(Math.max(0, Math.min(100, pct)), { duration: 700 }));
@@ -237,7 +238,7 @@ export function Meter({ pct, height = 52, fill = colors.ink, track = colors.shee
 }
 
 /** Thin bar for lists. */
-export function Bar({ pct, color = colors.ink, height = 10 }: { pct: number; color?: string; height?: number }) {
+export function Bar({ pct, color = colors.text, height = 10 }: { pct: number; color?: string; height?: number }) {
   const w = useSharedValue(0);
   useEffect(() => {
     w.set(withTiming(Math.max(2, Math.min(100, pct)), { duration: 600 }));
@@ -256,7 +257,7 @@ export function BlockMeter({ pct, blocks = 4 }: { pct: number; blocks?: number }
   return (
     <View className="flex-row" style={{ gap: 6 }}>
       {Array.from({ length: blocks }, (_, i) => (
-        <View key={i} style={{ flex: 1, height: 14, borderRadius: 7, backgroundColor: i < on ? colors.ink : colors.track }} />
+        <View key={i} style={{ flex: 1, height: 14, borderRadius: 7, backgroundColor: i < on ? colors.text : colors.track }} />
       ))}
     </View>
   );
@@ -303,10 +304,10 @@ export function SpentCard({ income, expense, children }: { income: number; expen
   return (
     <View className="rounded-[32px] bg-accent p-5" style={{ gap: 16 }}>
       <View className="flex-row items-end justify-between" style={{ gap: 12 }}>
-        <Txt w="medium" size={56} color={colors.ink} style={{ letterSpacing: -1.5, lineHeight: 64 }}>
+        <Txt w="medium" size={56} color={onAccent} style={{ letterSpacing: -1.5, lineHeight: 64 }}>
           {Math.round(pct)}%
         </Txt>
-        <Txt size={15} color={colors.ink} style={{ marginBottom: 12, flexShrink: 1, textAlign: 'right' }}>
+        <Txt size={15} color={onAccent} style={{ marginBottom: 12, flexShrink: 1, textAlign: 'right' }}>
           {t('spentOfIncome')}
         </Txt>
       </View>
@@ -326,13 +327,13 @@ export function TotalsCard({ income, expense, balance, onPress }: { income: numb
         {(
           [
             [t('income'), income, colors.mint, 'arrow-bottom-left'],
-            [t('expense'), expense, colors.ink, 'arrow-top-right'],
+            [t('expense'), expense, colors.text, 'arrow-top-right'],
           ] as const
         ).map(([label, v, c, icon]) => (
           <View key={label} className="flex-1 rounded-[20px] bg-background p-3.5" style={{ gap: 6 }}>
             <View className="flex-row items-center" style={{ gap: 6 }}>
               <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: c, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name={icon} size={14} color={c === colors.ink ? colors.onInk : colors.ink} />
+                <Icon name={icon} size={14} color={c === colors.text ? colors.bg : onAccent} />
               </View>
               <Txt size={13} color={colors.muted}>
                 {label}
@@ -352,9 +353,9 @@ export function TotalsCard({ income, expense, balance, onPress }: { income: numb
 /** Big rounded tile with an arrow, for the quick menu. */
 export function QuickTile({ icon, label, onPress, tone = 'white' }: { icon: IconName; label: string; onPress: () => void; tone?: 'ink' | 'mint' | 'lime' | 'white' }) {
   const bg = { ink: colors.ink, mint: colors.mint, lime: colors.lime, white: colors.sheet }[tone];
-  const fg = tone === 'ink' ? colors.onInk : colors.ink;
-  const arrowBg = tone === 'ink' ? colors.inkSoft : tone === 'white' ? colors.ink : colors.sheet;
-  const arrowFg = tone === 'white' ? colors.onInk : colors.ink;
+  const fg = tone === 'ink' ? colors.onInk : tone === 'white' ? colors.text : onAccent;
+  const arrowBg = tone === 'ink' ? colors.inkSoft : tone === 'white' ? colors.ink : '#FFFFFF';
+  const arrowFg = tone === 'white' || tone === 'ink' ? colors.onInk : onAccent;
   return (
     <PressScale onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={{ flex: 1, height: 128, borderRadius: radius.card, backgroundColor: bg, padding: 16, justifyContent: 'space-between' }}>
       <View className="flex-row items-start justify-between">
@@ -409,7 +410,7 @@ export function PeriodPicker({ label, onPrev, onNext, canNext = true }: { label:
   return (
     <View className="flex-row items-center rounded-full bg-card" style={{ padding: 4, gap: 8 }}>
       <PressScale onPress={onPrev} accessibilityRole="button" accessibilityLabel={lang === 'th' ? 'ก่อนหน้า' : 'Previous'} style={[pp.btn, { backgroundColor: colors.bg }]}>
-        <Icon name="chevron-left" size={24} color={colors.ink} />
+        <Icon name="chevron-left" size={24} color={colors.text} />
       </PressScale>
       <Txt w="medium" size={16} style={{ flex: 1, textAlign: 'center' }} numberOfLines={1} accessibilityLiveRegion="polite">
         {label}
@@ -421,7 +422,7 @@ export function PeriodPicker({ label, onPrev, onNext, canNext = true }: { label:
         accessibilityState={{ disabled: !canNext }}
         accessibilityLabel={lang === 'th' ? 'ถัดไป' : 'Next'}
         style={[pp.btn, { backgroundColor: colors.bg, opacity: canNext ? 1 : 0.35 }]}>
-        <Icon name="chevron-right" size={24} color={colors.ink} />
+        <Icon name="chevron-right" size={24} color={colors.text} />
       </PressScale>
     </View>
   );
@@ -442,7 +443,7 @@ export function Button({
   disabled?: boolean;
 }) {
   const base = ({ primary: 'lime', dark: 'default', outline: 'outline', danger: 'outline' } as const)[variant];
-  const fg = { primary: colors.ink, dark: colors.onInk, outline: colors.ink, danger: colors.expense }[variant];
+  const fg = { primary: onAccent, dark: colors.onInk, outline: colors.text, danger: colors.expense }[variant];
   return (
     <BaseButton variant={base} size="lg" disabled={disabled} onPress={onPress} className={cn('w-full', variant === 'danger' && 'border-destructive/40', variant === 'outline' && 'bg-card')}>
       {icon && <Icon name={icon} size={20} color={fg} />}
@@ -533,7 +534,7 @@ export function CategoryBreakdown({ items }: { items: CategoryTotal[] }) {
 }
 
 export function StatTile({ label, value, hint, color, icon }: { label: string; value: string; hint?: string; color?: string; icon: IconName }) {
-  const c = color ?? colors.ink;
+  const c = color ?? colors.text;
   return (
     <View className="rounded-[24px] bg-card p-4" style={{ width: 164, gap: 4 }}>
       <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c + '22', alignItems: 'center', justifyContent: 'center', marginBottom: 6 }}>
@@ -558,7 +559,7 @@ export function EmptyState({ icon, text }: { icon: IconName; text: string }) {
   return (
     <View style={{ alignItems: 'center', padding: 24, gap: 10 }}>
       <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.limeSoft, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={28} color={colors.ink} />
+        <Icon name={icon} size={28} color={colors.text} />
       </View>
       <Txt color={colors.muted} style={{ textAlign: 'center' }}>
         {text}
@@ -567,15 +568,18 @@ export function EmptyState({ icon, text }: { icon: IconName; text: string }) {
   );
 }
 
-export const st = StyleSheet.create({
-  input: {
-    backgroundColor: colors.bg,
-    borderRadius: radius.md,
-    paddingHorizontal: 16,
-    minHeight: 56,
-    fontSize: 16,
-    fontFamily: font.regular,
-    color: colors.text,
+// Getters, not StyleSheet.create: these read the live palette, which changes with the theme.
+export const st = {
+  get input() {
+    return {
+      backgroundColor: colors.bg,
+      borderRadius: radius.md,
+      paddingHorizontal: 16,
+      minHeight: 56,
+      fontSize: 16,
+      fontFamily: font.regular,
+      color: colors.text,
+    } satisfies TextStyle;
   },
-  label: { marginBottom: 10 },
-});
+  label: { marginBottom: 10 } satisfies ViewStyle,
+};

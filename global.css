@@ -26,4 +26,25 @@
     --ring: 0 2% 12%;
     --radius: 1.25rem;
   }
+  .dark:root {
+    --background: 0 0% 7%;
+    --foreground: 60 6% 95%;
+    --card: 60 2% 12%;
+    --card-foreground: 60 6% 95%;
+    --popover: 60 2% 12%;
+    --popover-foreground: 60 6% 95%;
+    --primary: 60 3% 22%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 60 2% 17%;
+    --secondary-foreground: 60 6% 95%;
+    --muted: 60 2% 17%;
+    --muted-foreground: 60 2% 59%;
+    --accent: 73 92% 57%;
+    --accent-foreground: 0 2% 12%;
+    --destructive: 0 100% 71%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 60 2% 18%;
+    --input: 60 2% 18%;
+    --ring: 60 6% 95%;
+  }
 }

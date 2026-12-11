@@ -3,7 +3,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
-import { colors } from '../theme';
+import { colors, onAccent } from '../theme';
 import { Txt } from './ui';
 
 const CARD = 'M362 212H636L812 388V662A150 150 0 0 1 662 812H362A150 150 0 0 1 212 662V362A150 150 0 0 1 362 212Z';
@@ -15,7 +15,7 @@ export function LogoMark({ size = 32 }: { size?: number }) {
     <Svg width={size} height={size} viewBox="212 212 600 600" aria-hidden>
       <Path d={CARD} fill={colors.lime} />
       <Path d={FLAP} fill="#A3C61C" />
-      <G transform="translate(-28 0)" fill="none" stroke={colors.ink} strokeWidth={64} strokeLinecap="round" strokeLinejoin="round">
+      <G transform="translate(-28 0)" fill="none" stroke={onAccent} strokeWidth={64} strokeLinecap="round" strokeLinejoin="round">
         {BAHT.map(d => (
           <Path key={d} d={d} />
         ))}
@@ -29,9 +29,9 @@ export function Logo({ size = 40, dark }: { size?: number; dark?: boolean }) {
   return (
     <View accessibilityRole="image" accessibilityLabel="MoneyJod" style={{ flexDirection: 'row', alignItems: 'center', gap: size * 0.3 }}>
       <LogoMark size={size} />
-      <Txt w="semibold" size={size * 0.55} color={dark ? colors.onInk : colors.ink} style={{ letterSpacing: -0.3 }}>
+      <Txt w="semibold" size={size * 0.55} color={dark ? colors.onInk : colors.text} style={{ letterSpacing: -0.3 }}>
         Money
-        <Txt w="semibold" size={size * 0.55} color={dark ? colors.lime : colors.ink}>
+        <Txt w="semibold" size={size * 0.55} color={dark ? colors.lime : colors.text}>
           Jod
         </Txt>
       </Txt>

@@ -96,7 +96,7 @@ export function Sheet({
                 {title}
               </Txt>
               <PressScale onPress={onClose} accessibilityRole="button" accessibilityLabel={closeLabel} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.sheet, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="chevron-down" size={24} color={colors.ink} />
+                <Icon name="chevron-down" size={24} color={colors.text} />
               </PressScale>
             </View>
           </View>

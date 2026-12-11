@@ -16,8 +16,7 @@ import { EntryPad, type EntryValue, type SavedInfo } from '../components/EntryPa
 import { Sheet } from '../components/Sheet';
 import { UPDATE_BANNER_SPACE, useUpdateBannerShown } from '../components/UpdateBanner';
 import { Enter, PressScale } from '@/lib/motion';
-import { haptic } from '@/lib/haptics';
-import { colors, radius } from '../theme';
+import { colors, onAccent, radius } from '../theme';
 import { formatTHB } from '../utils/format';
 import type { TabNav } from '../navigation';
 
@@ -60,9 +59,9 @@ function StartTile({ icon, label, tone, onPress }: { icon: IconName; label: stri
       accessibilityLabel={label}
       style={{ flex: 1, height: 108, borderRadius: radius.card, backgroundColor: ink ? colors.ink : colors.mint, padding: 16, justifyContent: 'space-between' }}>
       <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: ink ? colors.lime : colors.ink, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={22} color={ink ? colors.ink : colors.mint} />
+        <Icon name={icon} size={22} color={ink ? onAccent : colors.mint} />
       </View>
-      <Txt w="semibold" size={16} color={ink ? colors.onInk : colors.ink} numberOfLines={1}>
+      <Txt w="semibold" size={16} color={ink ? colors.onInk : onAccent} numberOfLines={1}>
         {label}
       </Txt>
     </PressScale>
@@ -93,7 +92,6 @@ export default function HomeScreen() {
   );
 
   const openSheet = (type: TxType, camera?: boolean) => {
-    haptic.light();
     setLastType(type);
     setCfg(c => ({ type, camera, n: c.n + 1 }));
     setOpen(true);
@@ -110,7 +108,6 @@ export default function HomeScreen() {
   };
   const undo = () => {
     if (!toast) return;
-    haptic.light();
     store.deleteTransaction(toast.id);
     setToast(null);
   };
@@ -141,7 +138,7 @@ export default function HomeScreen() {
             </View>
             <Money value={totals.balance} size={44} animate color={totals.balance < 0 ? colors.expense : colors.text} />
             <View style={{ gap: 8 }}>
-              <Bar pct={pct} height={8} color={pct > 90 ? colors.expense : colors.ink} />
+              <Bar pct={pct} height={8} color={pct > 90 ? colors.expense : colors.text} />
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
                 <Txt size={12} color={colors.muted} numberOfLines={1} style={{ flexShrink: 1 }}>
                   {totals.income > 0 ? t('spentPct', { v: `${Math.round(pct)}%` }) : t('noIncomeYet')}
@@ -166,7 +163,7 @@ export default function HomeScreen() {
               accessibilityRole="button"
               accessibilityLabel={`${t('draftResume')} ${draft.amount ? '฿' + draft.amount : ''}. ${t('continueEntry')}`}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.limeSoft }}>
-              <Icon name="pencil-outline" size={18} color={colors.ink} />
+              <Icon name="pencil-outline" size={18} color={colors.text} />
               <Txt size={14} style={{ flex: 1 }} numberOfLines={1}>
                 {t('draftResume')}
                 {draft.amount ? (
@@ -178,7 +175,7 @@ export default function HomeScreen() {
               <Txt w="medium" size={14}>
                 {t('continueEntry')}
               </Txt>
-              <Icon name="chevron-up" size={20} color={colors.ink} />
+              <Icon name="chevron-up" size={20} color={colors.text} />
             </PressScale>
           )}
           <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -190,7 +187,7 @@ export default function HomeScreen() {
               accessibilityRole="button"
               accessibilityLabel={t('scanReceipt')}
               style={{ width: 76, height: 108, borderRadius: radius.card, backgroundColor: colors.sheet, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-              <Icon name="camera-outline" size={26} color={colors.ink} />
+              <Icon name="camera-outline" size={26} color={colors.text} />
               <Txt size={11} color={colors.muted} numberOfLines={1}>
                 {t('receiptOptions')}
               </Txt>

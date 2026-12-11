@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,7 +6,6 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-na
 import { colors } from '../theme';
 import { Icon, IconName, Txt } from './ui';
 import { PressScale } from '@/lib/motion';
-import { haptic } from '@/lib/haptics';
 import { useI18n } from '../i18n';
 import type { Dict } from '../i18n/th';
 import { track } from '../achievements/events';
@@ -31,8 +30,13 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
   const n = state.routes.length;
   const seg = w ? (w - PAD * 2) / n : 0;
   const x = useSharedValue(0);
+  // Jump into place on first layout (e.g. after a theme switch re-mounts the bar), slide after.
+  const placed = useRef(false);
   useEffect(() => {
-    x.set(withSpring(state.index * seg, SPRING));
+    if (!seg) return;
+    if (placed.current) x.set(withSpring(state.index * seg, SPRING));
+    else x.set(state.index * seg);
+    placed.current = true;
   }, [state.index, seg, x]);
   const current = state.routes[state.index].name;
   useEffect(() => {
@@ -51,7 +55,6 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
           const onPress = () => {
             const e = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
             if (!focused && !e.defaultPrevented) {
-              haptic.tick();
               navigation.navigate(route.name);
             }
           };

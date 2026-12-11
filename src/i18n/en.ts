@@ -170,6 +170,9 @@ export const en: Dict = {
   newIncome: 'New income',
   // achievements
   achievements: 'Achievements',
+  theme: 'Theme',
+  themeLight: 'Light',
+  themeDark: 'Dark',
   tabAchievements: 'Cards',
   achScore: 'Your score',
   achPts: 'pts',

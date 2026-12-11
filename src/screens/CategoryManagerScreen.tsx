@@ -79,7 +79,7 @@ export default function CategoryManagerScreen({ navigation }: RootScreenProps<'C
               <CategoryIcon icon={c.icon} color={c.color} />
               <Txt style={{ flex: 1 }}>{cat(c)}</Txt>
               <Pressable onPress={() => store.restoreCategory(c.id)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}>
-                <Txt w="medium" color={colors.ink} style={{ textDecorationLine: 'underline' }}>
+                <Txt w="medium" color={colors.text} style={{ textDecorationLine: 'underline' }}>
                   {t('restore')}
                 </Txt>
               </Pressable>

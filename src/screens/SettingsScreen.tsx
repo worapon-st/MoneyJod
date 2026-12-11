@@ -12,6 +12,7 @@ import type { TabNav } from '../navigation';
 import { useSync } from '../sync/sheets';
 import appConfig from '../../app.json';
 import { runningUpdateDate } from '../components/UpdateBanner';
+import { useTheme } from '../hooks/useTheme';
 
 function Row({ icon, label, value, color = colors.text, onPress, right }: { icon: IconName; label: string; value?: string; color?: string; onPress?: () => void; right?: React.ReactNode }) {
   return (
@@ -38,6 +39,7 @@ export default function SettingsScreen() {
   const { t, lang, setLang, date: i18nDate } = useI18n();
   const updated = runningUpdateDate();
   const sync = useSync();
+  const theme = useTheme();
 
   const clearAll = () =>
     confirmDialog(t('clearAll'), t('clearAllConfirm'), t('clearAllYes'), t('cancel'), () =>
@@ -76,6 +78,23 @@ export default function SettingsScreen() {
                     options={[
                       { value: 'th', label: 'ไทย' },
                       { value: 'en', label: 'EN' },
+                    ]}
+                  />
+                </View>
+              }
+            />
+            <Divider />
+            <Row
+              icon="theme-light-dark"
+              label={t('theme')}
+              right={
+                <View style={{ width: 132 }}>
+                  <Segmented
+                    value={theme.mode}
+                    onChange={theme.setMode}
+                    options={[
+                      { value: 'light', label: t('themeLight') },
+                      { value: 'dark', label: t('themeDark') },
                     ]}
                   />
                 </View>

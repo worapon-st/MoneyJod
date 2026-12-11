@@ -8,10 +8,9 @@ import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, w
 import { loadAchievements, markAchievementsSeen, TIERS, type Achievement, type Tier } from '../achievements';
 import { useStoreQuery } from '../hooks/useStore';
 import { useI18n } from '../i18n';
-import { haptic } from '../lib/haptics';
 import { PressScale, useCountUp } from '@/lib/motion';
 import { useSwipe } from '@/lib/useSwipe';
-import { colors } from '../theme';
+import { colors, onAccent } from '../theme';
 import { Txt } from '../components/ui';
 import { CardBack, CardFace } from '../components/achievements/AchievementCard';
 import { DealIn, DeckStack, type DealFrom } from '../components/achievements/Deck';
@@ -53,7 +52,6 @@ export default function AchievementsScreen() {
   const [dealFrom, setDealFrom] = useState<DealFrom>('top');
   const pick = (x: Tier, from: DealFrom) => {
     if (x === shown) return;
-    haptic.tick();
     setDealFrom(from);
     setTier(x);
   };
@@ -142,7 +140,7 @@ export default function AchievementsScreen() {
                   {a.fresh && (
                     <View pointerEvents="none" style={{ position: 'absolute', top: -8, left: 0, right: 0, alignItems: 'center' }}>
                       <View style={{ backgroundColor: colors.lime, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1, borderWidth: 2, borderColor: colors.bg }}>
-                        <Txt w="semibold" size={10} color={colors.ink}>
+                        <Txt w="semibold" size={10} color={onAccent}>
                           {t('achNew')}
                         </Txt>
                       </View>

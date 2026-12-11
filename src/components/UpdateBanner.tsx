@@ -7,8 +7,7 @@ import { store } from '../db';
 import { useI18n } from '../i18n';
 import { Icon, Txt } from './ui';
 import { PressScale } from '@/lib/motion';
-import { haptic } from '@/lib/haptics';
-import { colors, radius } from '../theme';
+import { colors, onAccent, radius } from '../theme';
 import { toISODate } from '../utils/format';
 
 /** Date ('YYYY-MM-DD') of the OTA update now running; null when running the bundle built into the app. */
@@ -112,7 +111,6 @@ export function UpdateBanner() {
   }
 
   const restart = async () => {
-    haptic.light();
     setRestarting(true);
     try {
       await Updates.reloadAsync();
@@ -156,13 +154,12 @@ export function UpdateBanner() {
           accessibilityRole="button"
           accessibilityLabel={t('updateRestart')}
           style={{ backgroundColor: colors.lime, borderRadius: radius.pill, paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', opacity: restarting ? 0.6 : 1 }}>
-          <Txt w="semibold" size={14} color={colors.ink}>
+          <Txt w="semibold" size={14} color={onAccent}>
             {t('updateRestart')}
           </Txt>
         </PressScale>
         <PressScale
           onPress={() => {
-            haptic.tick();
             setHidden(true);
           }}
           accessibilityRole="button"

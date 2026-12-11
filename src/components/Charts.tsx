@@ -70,7 +70,7 @@ export const PairBarChart = memo(function PairBarChart({
               accessibilityLabel={(title ? title(d) : d.label) + ': +' + formatTHB(d.income) + ' -' + formatTHB(d.expense)}
               style={{ flex: 1, height: '100%', flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: thin ? 1 : 2, opacity: dim ? 0.35 : 1 }}>
               <GrowBar pct={(d.income / max) * 100} show={!!d.income} color={colors.mint} />
-              <GrowBar pct={(d.expense / max) * 100} show={!!d.expense} color={colors.ink} />
+              <GrowBar pct={(d.expense / max) * 100} show={!!d.expense} color={colors.text} />
             </Pressable>
           );
         })}
@@ -103,7 +103,7 @@ export function Legend({ incomeLabel, expenseLabel }: { incomeLabel: string; exp
     <View style={{ flexDirection: 'row', gap: space.lg, marginTop: space.md }}>
       {[
         [incomeLabel, colors.mint],
-        [expenseLabel, colors.ink],
+        [expenseLabel, colors.text],
       ].map(([l, c]) => (
         <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c }} />
@@ -207,8 +207,8 @@ export const AreaLine = memo(function AreaLine({
         </Defs>
         <Line x1={0} x2={width} y1={y(0)} y2={y(0)} stroke={colors.border} strokeDasharray="4 4" />
         <Path d={area} fill={`url(#area${uid})`} />
-        <Path d={line} stroke={colors.ink} strokeWidth={2.5} fill="none" strokeLinejoin="round" />
-        <Circle cx={x(values.length - 1)} cy={y(last)} r={4.5} fill={colors.ink} stroke={colors.lime} strokeWidth={2} />
+        <Path d={line} stroke={colors.text} strokeWidth={2.5} fill="none" strokeLinejoin="round" />
+        <Circle cx={x(values.length - 1)} cy={y(last)} r={4.5} fill={colors.text} stroke={colors.lime} strokeWidth={2} />
       </Svg>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <Txt size={10} color={colors.muted}>

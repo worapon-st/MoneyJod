@@ -177,6 +177,9 @@ export const th = {
   newIncome: 'จดรายรับ',
   // achievements
   achievements: 'ความสำเร็จ',
+  theme: 'ธีม',
+  themeLight: 'สว่าง',
+  themeDark: 'มืด',
   tabAchievements: 'สะสม',
   achScore: 'คะแนนสะสม',
   achPts: 'แต้ม',

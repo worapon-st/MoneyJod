@@ -2,7 +2,7 @@
 // categories one tap away, today as the default date, and one big Save that says what is still missing.
 // Used by Home (new records, stays open for the next one) and RecordEdit (edit, then close).
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Platform, ScrollView, StyleSheet, TextInput, View, type ViewStyle } from 'react-native';
 import Animated, { LinearTransition, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import * as ImagePicker from 'expo-image-picker';
@@ -13,8 +13,7 @@ import { useCategories } from '../hooks/useStore';
 import { track } from '../achievements/events';
 import { useI18n } from '../i18n';
 import { PressScale, useFeedback } from '@/lib/motion';
-import { haptic } from '@/lib/haptics';
-import { colors, font, radius } from '../theme';
+import { colors, font, onAccent, radius } from '../theme';
 import { fromISODate, parseBahtToSatang, toISODate } from '../utils/format';
 import { CategoryIcon, Icon, Segmented, Txt, type IconName } from './ui';
 
@@ -72,9 +71,9 @@ function Key({ k, onPress, onLongPress, label }: { k: string; onPress: () => voi
       accessibilityLabel={label ?? k}
       style={kp.key}>
       {k === 'back' ? (
-        <Icon name="backspace-outline" size={24} color={colors.ink} />
+        <Icon name="backspace-outline" size={24} color={colors.text} />
       ) : (
-        <Txt w="medium" size={26} color={colors.ink} style={{ lineHeight: 32 }}>
+        <Txt w="medium" size={26} color={colors.text} style={{ lineHeight: 32 }}>
           {k}
         </Txt>
       )}
@@ -117,10 +116,10 @@ function CategoryStrip({ items, value, onChange }: { items: Category[]; value: n
             accessibilityLabel={cat(c)}
             accessibilityState={{ selected: on }}
             style={{ width: 72, alignItems: 'center', gap: 4, paddingVertical: 2 }}>
-            <View style={{ borderRadius: 30, borderWidth: 2.5, borderColor: on ? colors.ink : 'transparent', padding: 2 }}>
+            <View style={{ borderRadius: 30, borderWidth: 2.5, borderColor: on ? colors.text : 'transparent', padding: 2 }}>
               <CategoryIcon icon={c.icon} color={c.color} size={46} />
             </View>
-            <Txt w={on ? 'medium' : 'regular'} size={12} color={on ? colors.ink : colors.muted} numberOfLines={1} style={{ maxWidth: 68 }}>
+            <Txt w={on ? 'medium' : 'regular'} size={12} color={on ? colors.text : colors.muted} numberOfLines={1} style={{ maxWidth: 68 }}>
               {cat(c)}
             </Txt>
           </PressScale>
@@ -200,8 +199,7 @@ export function EntryPad({
 
   const key = (k: string) => {
     const next = pressKey(v.amount, k);
-    if (next === v.amount) return haptic.error();
-    haptic.tick();
+    if (next === v.amount) return;
     set({ amount: next });
     amountFx.bump();
   };
@@ -247,7 +245,6 @@ export function EntryPad({
   const save = async () => {
     if (!ready) {
       // Tell, do not just grey out: shake the part that is missing.
-      haptic.error();
       if (!hasAmount) amountFx.shake();
       saveFx.shake();
       return;
@@ -255,7 +252,6 @@ export function EntryPad({
     setSaving(true);
     try {
       const id = await store.saveTransaction(editId, { type: v.type, amount: satang, categoryId: v.categoryId!, note: v.note, date: v.date }, v.image);
-      haptic.success();
       if (editId) track('edit');
       onSaved({ id, type: v.type, amount: satang, category: choices.find(c => c.id === v.categoryId) });
       if (!editId) setV(blank(v.type));
@@ -274,7 +270,6 @@ export function EntryPad({
       <Segmented
         value={v.type}
         onChange={type => {
-          haptic.light();
           setV(o => ({ ...o, type, categoryId: null }));
         }}
         options={[
@@ -286,7 +281,7 @@ export function EntryPad({
       {/* Amount */}
       <Animated.View style={[{ alignItems: 'center', justifyContent: 'center', minHeight: 64 }, amountFx.style]} accessibilityLiveRegion="polite" accessibilityLabel={`${t('amount')} ${pretty(v.amount)} ฿`}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-          <Txt w="medium" size={24} color={v.amount ? (income ? colors.income : colors.ink) : colors.faint} style={{ marginTop: 8, marginRight: 4 }}>
+          <Txt w="medium" size={24} color={v.amount ? (income ? colors.income : colors.text) : colors.faint} style={{ marginTop: 8, marginRight: 4 }}>
             {income ? '+' : ''}฿
           </Txt>
           <Txt
@@ -294,7 +289,7 @@ export function EntryPad({
             size={v.amount.length > 9 ? 42 : 52}
             numberOfLines={1}
             adjustsFontSizeToFit
-            color={v.amount ? (income ? colors.income : colors.ink) : colors.faint}
+            color={v.amount ? (income ? colors.income : colors.text) : colors.faint}
             style={{ letterSpacing: -1.5, fontVariant: ['tabular-nums'] }}>
             {pretty(v.amount)}
           </Txt>
@@ -305,7 +300,6 @@ export function EntryPad({
         items={choices}
         value={v.categoryId}
         onChange={id => {
-          haptic.tick();
           set({ categoryId: id });
         }}
       />
@@ -355,7 +349,6 @@ export function EntryPad({
             onLongPress={
               k === 'back'
                 ? () => {
-                    haptic.light();
                     set({ amount: '' });
                   }
                 : undefined
@@ -376,8 +369,8 @@ export function EntryPad({
           style={{ height: 54, borderRadius: radius.pill, backgroundColor: colors.track, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
           <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: income ? colors.mint : colors.lime }, saveBg]} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Icon name={ready ? 'check' : 'arrow-up'} size={20} color={ready ? colors.ink : colors.muted} />
-            <Txt w="semibold" size={16} color={ready ? colors.ink : colors.muted}>
+            <Icon name={ready ? 'check' : 'arrow-up'} size={20} color={ready ? onAccent : colors.muted} />
+            <Txt w="semibold" size={16} color={ready ? onAccent : colors.muted}>
               {saveLabel}
             </Txt>
           </View>
@@ -387,8 +380,13 @@ export function EntryPad({
   );
 }
 
-const kp = StyleSheet.create({
-  key: { flex: 1, height: 50, borderRadius: 16, backgroundColor: colors.sheet, alignItems: 'center', justifyContent: 'center' },
-  pill: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.sheet },
-});
+// Getters: they read the live palette, which changes with the theme.
+const kp = {
+  get key(): ViewStyle {
+    return { flex: 1, height: 50, borderRadius: 16, backgroundColor: colors.sheet, alignItems: 'center', justifyContent: 'center' };
+  },
+  get pill(): ViewStyle {
+    return { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.sheet };
+  },
+};
 

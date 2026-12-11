@@ -9,12 +9,11 @@ import { useI18n } from '../i18n';
 import { CategoryBreakdown, Divider, EmptyState, Icon, IconName, Money, PeriodPicker, Screen, Section, Segmented, Txt } from '../components/ui';
 import { AreaLine, Donut, Legend, PairBarChart } from '../components/Charts';
 import { Enter, PressScale } from '@/lib/motion';
-import { haptic } from '@/lib/haptics';
 import { colors } from '../theme';
 import { compactTHB, formatPct, formatTHB } from '../utils/format';
 import { track } from '../achievements/events';
 
-function Highlight({ icon, label, value, hint, color = colors.ink }: { icon: IconName; label: string; value: string; hint?: string; color?: string }) {
+function Highlight({ icon, label, value, hint, color = colors.text }: { icon: IconName; label: string; value: string; hint?: string; color?: string }) {
   return (
     <View className="rounded-[24px] bg-card p-4" style={{ flex: 1, minWidth: 0, gap: 2 }}>
       <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: color + '22', alignItems: 'center', justifyContent: 'center', marginBottom: 8 }}>
@@ -45,7 +44,6 @@ function CategoryCard({ expense, income }: { expense: CategoryTotal[]; income: C
       <Segmented
         value={kind}
         onChange={k => {
-          haptic.tick();
           setKind(k);
         }}
         options={[
@@ -110,7 +108,6 @@ export default function StatisticsScreen() {
           <Segmented
             value={p.scope}
             onChange={v => {
-              haptic.tick();
               p.setScope(v);
             }}
             options={[
@@ -121,11 +118,9 @@ export default function StatisticsScreen() {
           <PeriodPicker
             label={isYear ? String(i.year(p.year)) : i.monthYear(p.year, p.month)}
             onPrev={() => {
-              haptic.tick();
               p.shift(-1);
             }}
             onNext={() => {
-              haptic.tick();
               p.shift(1);
             }}
             canNext={canNext}
@@ -236,7 +231,6 @@ export default function StatisticsScreen() {
                       <PressScale
                         scale={0.98}
                         onPress={() => {
-                          haptic.tick();
                           p.setMonth(m.key);
                           p.setScope('month');
                         }}

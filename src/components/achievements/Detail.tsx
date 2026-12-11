@@ -16,7 +16,6 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { TIER_POINTS, type Achievement } from '../../achievements';
-import { haptic } from '../../lib/haptics';
 import { useSwipe } from '../../lib/useSwipe';
 import { useI18n } from '../../i18n';
 import { colors } from '../../theme';
@@ -46,15 +45,10 @@ function BigCard({ a, w, clock, from }: { a: Achievement; w: number; clock: Shar
       flip.set(withDelay(220, withTiming(1, { duration: FLIP_MS, easing: Easing.inOut(Easing.cubic) })));
       const id = setTimeout(() => {
         setBurst(true);
-        if (a.tier === 'bronze') haptic.tick();
-        else if (a.tier === 'silver') haptic.light();
-        else haptic.success();
-        if (a.tier === 'platinum') setTimeout(haptic.light, 180);
       }, 220 + FLIP_MS * 0.55);
       return () => clearTimeout(id);
     }
     wobble.set(withDelay(300, withSequence(withTiming(-5, { duration: 70 }), withTiming(5, { duration: 90 }), withTiming(-3, { duration: 80 }), withSpring(0))));
-    haptic.tick();
   }, [a.done, a.tier, enter, flip, wobble, reduced]);
 
   const lift = useAnimatedStyle(() => {
@@ -134,7 +128,6 @@ export function AchievementDetail({
     if (index === null) return;
     const next = (index + d + list.length) % list.length;
     setFrom(d > 0 ? 'right' : 'left');
-    haptic.tick();
     onIndex(next);
   };
   // Swipe the card left for the next one, right for the previous one.

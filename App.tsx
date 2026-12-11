@@ -1,10 +1,10 @@
 import './global.css';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { PortalHost } from '@rn-primitives/portal';
-import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import { DarkTheme, DefaultTheme, NavigationContainer, type NavigationState } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useFonts } from 'expo-font';
@@ -13,7 +13,8 @@ import { Prompt_400Regular } from '@expo-google-fonts/prompt/400Regular';
 import { Prompt_500Medium } from '@expo-google-fonts/prompt/500Medium';
 import { Prompt_600SemiBold } from '@expo-google-fonts/prompt/600SemiBold';
 import { Prompt_700Bold } from '@expo-google-fonts/prompt/700Bold';
-import { colors, font } from './src/theme';
+import { applyTheme, colors, font, type ThemeMode } from './src/theme';
+import { ThemeCtx } from './src/hooks/useTheme';
 import { store } from './src/db';
 import { I18nProvider } from './src/i18n';
 import { startAutoSync } from './src/sync/sheets';
@@ -49,20 +50,46 @@ function Tabs() {
   );
 }
 
-const navTheme = {
-  ...DefaultTheme,
-  colors: { ...DefaultTheme.colors, primary: colors.ink, background: colors.bg, card: colors.sheet, text: colors.text },
+const navThemeFor = (mode: ThemeMode) => {
+  const base = mode === 'dark' ? DarkTheme : DefaultTheme;
+  return { ...base, colors: { ...base.colors, primary: colors.text, background: colors.bg, card: colors.bg, text: colors.text, border: colors.border } };
 };
 
 export default function App() {
   const [fontsLoaded] = useFonts({ Prompt_400Regular, Prompt_500Medium, Prompt_600SemiBold, Prompt_700Bold });
   const [dbReady, setDbReady] = useState(false);
+  const [mode, setModeState] = useState<ThemeMode>('light');
+  // Switching theme re-mounts the tree (every screen reads the new palette) at the same place.
+  const [generation, setGeneration] = useState(0);
+  const navState = useRef<NavigationState | undefined>(undefined);
+  const [restoreNav, setRestoreNav] = useState<NavigationState | undefined>(undefined);
   useEffect(() => {
-    store.init().then(() => {
-      setDbReady(true);
-      startAutoSync();
-    });
+    store
+      .init()
+      .then(() => store.getSetting('theme'))
+      .then(saved => {
+        if (saved === 'dark') {
+          applyTheme('dark');
+          setModeState('dark');
+        }
+        setDbReady(true);
+        startAutoSync();
+      });
   }, []);
+  const theme = useMemo(
+    () => ({
+      mode,
+      setMode: (m: ThemeMode) => {
+        if (m === mode) return;
+        applyTheme(m);
+        store.setSetting('theme', m);
+        setRestoreNav(navState.current);
+        setModeState(m);
+        setGeneration(g => g + 1);
+      },
+    }),
+    [mode],
+  );
 
   if (!fontsLoaded || !dbReady) {
     return (
@@ -74,9 +101,16 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
+      <ThemeCtx.Provider value={theme}>
       <I18nProvider>
-        <StatusBar style="dark" />
-        <NavigationContainer theme={navTheme}>
+        <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
+        <NavigationContainer
+          key={generation}
+          theme={navThemeFor(mode)}
+          initialState={restoreNav}
+          onStateChange={s => {
+            navState.current = s;
+          }}>
           <Stack.Navigator
             screenOptions={{
               headerShadowVisible: false,
@@ -97,6 +131,7 @@ export default function App() {
         <UpdateBanner />
         <PortalHost />
       </I18nProvider>
+      </ThemeCtx.Provider>
     </SafeAreaProvider>
   );
 }
