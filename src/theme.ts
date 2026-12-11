@@ -71,6 +71,9 @@ export function applyTheme(mode: ThemeMode) {
   colorScheme.set(mode); // NativeWind classes (global.css .dark:root)
 }
 
+// Never follow the phone's dark setting; the app's own Theme setting decides (applied in App.tsx).
+colorScheme.set('light');
+
 export const radius = { sheet: 32, card: 28, md: 18, sm: 12, pill: 999 };
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
 export const touch = 44;

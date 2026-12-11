@@ -68,10 +68,10 @@ export default function App() {
       .init()
       .then(() => store.getSetting('theme'))
       .then(saved => {
-        if (saved === 'dark') {
-          applyTheme('dark');
-          setModeState('dark');
-        }
+        // Always apply: with no explicit call NativeWind follows the phone's dark setting.
+        const m: ThemeMode = saved === 'dark' ? 'dark' : 'light';
+        applyTheme(m);
+        setModeState(m);
         setDbReady(true);
         startAutoSync();
       });
