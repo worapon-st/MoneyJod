@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import { store, subscribe } from '../db';
+import { track, weekOf } from '../achievements/events';
 
 const KEY_URL = 'sheetUrl';
 const KEY_LAST = 'sheetLastSync';
@@ -79,6 +80,7 @@ async function run(full: boolean) {
     }
     const now = Date.now();
     await store.setSetting(KEY_LAST, String(now));
+    track('syncWeek', String(weekOf(now)));
     set({ lastSync: now });
   } catch (e: any) {
     set({ error: String(e?.message ?? e) }); // offline etc.: stays queued, retried on next change / app open

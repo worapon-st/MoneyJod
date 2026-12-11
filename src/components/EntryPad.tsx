@@ -10,6 +10,7 @@ import { Image } from 'expo-image';
 import { useNavigation } from '@react-navigation/native';
 import { PickedImage, store, TxType, Category } from '../db';
 import { useCategories } from '../hooks/useStore';
+import { track } from '../achievements/events';
 import { useI18n } from '../i18n';
 import { PressScale, useFeedback } from '@/lib/motion';
 import { haptic } from '@/lib/haptics';
@@ -255,6 +256,7 @@ export function EntryPad({
     try {
       const id = await store.saveTransaction(editId, { type: v.type, amount: satang, categoryId: v.categoryId!, note: v.note, date: v.date }, v.image);
       haptic.success();
+      if (editId) track('edit');
       onSaved({ id, type: v.type, amount: satang, category: choices.find(c => c.id === v.categoryId) });
       if (!editId) setV(blank(v.type));
     } catch (e: any) {

@@ -30,6 +30,7 @@ import ImageViewerScreen from './src/screens/ImageViewerScreen';
 import CategoryManagerScreen from './src/screens/CategoryManagerScreen';
 import CategoryEditScreen from './src/screens/CategoryEditScreen';
 import SheetSyncScreen from './src/screens/SheetSyncScreen';
+import AchievementsScreen from './src/screens/AchievementsScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -41,6 +42,7 @@ function Tabs() {
     <Tab.Navigator tabBar={renderTabBar} screenOptions={{ headerShown: false, lazy: true }}>
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Statistics" component={StatisticsScreen} />
+      <Tab.Screen name="Achievements" component={AchievementsScreen} />
       <Tab.Screen name="History" component={HistoryScreen} />
       <Tab.Screen name="Settings" component={SettingsScreen} />
     </Tab.Navigator>

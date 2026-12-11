@@ -9,10 +9,13 @@ import { PressScale } from '@/lib/motion';
 import { haptic } from '@/lib/haptics';
 import { useI18n } from '../i18n';
 import type { Dict } from '../i18n/th';
+import { track } from '../achievements/events';
+import { todayISO } from '../db/stats';
 
 const TABS: Record<string, { icon: IconName; active: IconName; label: keyof Dict }> = {
   Home: { icon: 'home-outline', active: 'home', label: 'tabHome' },
   Statistics: { icon: 'chart-box-outline', active: 'chart-box', label: 'tabStats' },
+  Achievements: { icon: 'cards-outline', active: 'cards', label: 'tabAchievements' },
   History: { icon: 'format-list-bulleted', active: 'format-list-bulleted', label: 'tabHistory' },
   Settings: { icon: 'cog-outline', active: 'cog', label: 'tabSettings' },
 };
@@ -31,6 +34,11 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
   useEffect(() => {
     x.set(withSpring(state.index * seg, SPRING));
   }, [state.index, seg, x]);
+  const current = state.routes[state.index].name;
+  useEffect(() => {
+    track('tab', current);
+    if (current === 'Statistics') track('statsDay', todayISO());
+  }, [current]);
   const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
 
   return (

@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Platform, ScrollView, TextInput, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -11,6 +11,7 @@ import { PressScale } from '@/lib/motion';
 import { colors, font, radius, space } from '../theme';
 import { formatTHB, fromISODate, toISODate } from '../utils/format';
 import type { TabNav } from '../navigation';
+import { track } from '../achievements/events';
 
 type Item = { kind: 'h'; date: string; net: number } | { kind: 't'; tx: Transaction };
 
@@ -18,7 +19,11 @@ export function useConfirmDelete() {
   const { t, cat } = useI18n();
   return useCallback(
     (tx: Transaction, after?: () => void) => {
-      const go = () => store.deleteTransaction(tx.id).then(after);
+      const go = () =>
+        store.deleteTransaction(tx.id).then(() => {
+          track('delete');
+          after?.();
+        });
       const msg = `${cat(tx)} · ${formatTHB(tx.amount)}`;
       if (Platform.OS === 'web') {
         if (window.confirm(`${t('deleteRecord')}\n${msg}`)) go();
@@ -45,6 +50,11 @@ export default function HistoryScreen() {
   const [picking, setPicking] = useState<'from' | 'to' | null>(null);
   const { all } = useCategories();
   const confirmDelete = useConfirmDelete();
+
+  useEffect(() => {
+    if (search.trim()) track('search');
+    if (type && categoryId && (from || to)) track('filterPro');
+  }, [search, type, categoryId, from, to]);
 
   const { data } = useStoreQuery(() => store.transactions({ search, type, categoryId, from, to }), [search, type, categoryId, from, to]);
 

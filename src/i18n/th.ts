@@ -175,6 +175,24 @@ export const th = {
   closeSheet: 'ปิด',
   newExpense: 'จดรายจ่าย',
   newIncome: 'จดรายรับ',
+  // achievements
+  achievements: 'ความสำเร็จ',
+  tabAchievements: 'สะสม',
+  achScore: 'คะแนนสะสม',
+  achPts: 'แต้ม',
+  achUnlockedCount: 'ปลดล็อกแล้ว {n} จาก {total} ใบ',
+  tierBronze: 'ทองแดง',
+  tierSilver: 'เงิน',
+  tierGold: 'ทอง',
+  tierPlatinum: 'แพลทินัม',
+  achNew: 'ใหม่',
+  achLocked: 'ยังล็อกอยู่',
+  achProgress: '{v} / {g}',
+  achUnlockedOn: 'ปลดล็อกเมื่อ {v}',
+  achSecretName: 'การ์ดลับ',
+  achSecretHow: 'ใช้ MoneyJod ต่อไปแล้วจะรู้เอง',
+  achPrev: 'ใบก่อนหน้า',
+  achNext: 'ใบถัดไป',
 };
 
 export type Dict = typeof th;

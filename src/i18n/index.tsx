@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { store } from '../db';
 import { fromISODate } from '../utils/format';
+import { track } from '../achievements/events';
 import { en } from './en';
 import { th, Dict } from './th';
 
@@ -69,6 +70,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   const setLang = (l: Lang) => {
     setLangState(l);
     store.setSetting('lang', l);
+    track('lang');
   };
   const value = useMemo(() => ({ ...makeI18n(lang), setLang }), [lang]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

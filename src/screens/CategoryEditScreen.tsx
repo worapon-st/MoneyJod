@@ -9,6 +9,7 @@ import { colors, radius, space } from '../theme';
 import { COLOR_CHOICES, ICON_CHOICES } from '../constants/choices';
 import { infoDialog } from '../utils/dialog';
 import type { RootScreenProps } from '../navigation';
+import { track } from '../achievements/events';
 
 export default function CategoryEditScreen({ route, navigation }: RootScreenProps<'CategoryEdit'>) {
   const { id, type } = route.params;
@@ -54,7 +55,10 @@ function CategoryForm({
   const save = async () => {
     if (!name.trim()) return infoDialog(t('nameError'));
     // Keep built-in TH/EN names unless the user actually changed the name.
-    if (id) await store.updateCategory({ id, icon, color, name: name !== initial.name ? name : undefined });
+    if (id) {
+      await store.updateCategory({ id, icon, color, name: name !== initial.name ? name : undefined });
+      if (icon !== initial.icon || color !== initial.color) track('decorator');
+    }
     else await store.addCategory({ name, type, icon, color });
     onDone();
   };

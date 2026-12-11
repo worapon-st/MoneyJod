@@ -1,7 +1,7 @@
 // Stats = the old Status + Statistics in one place, for a month or a year.
 // Order follows the questions people ask: how am I doing (overview) → when did it go (chart)
 // → what stands out (4 highlights) → where did it go (categories) → which month (year only).
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { CategoryTotal, store } from '../db';
 import { usePeriod, useStoreQuery } from '../hooks/useStore';
@@ -12,6 +12,7 @@ import { Enter, PressScale } from '@/lib/motion';
 import { haptic } from '@/lib/haptics';
 import { colors } from '../theme';
 import { compactTHB, formatPct, formatTHB } from '../utils/format';
+import { track } from '../achievements/events';
 
 function Highlight({ icon, label, value, hint, color = colors.ink }: { icon: IconName; label: string; value: string; hint?: string; color?: string }) {
   return (
@@ -83,6 +84,11 @@ export default function StatisticsScreen() {
   const [chartW, setChartW] = useState(0);
   const { data: st } = useStoreQuery(() => store.stats(p.scope, p.year, p.month), [p.scope, p.year, p.month]);
   const isYear = p.scope === 'year';
+  useEffect(() => {
+    const now = new Date();
+    if (p.scope === 'year') track('yearly');
+    else if (now.getFullYear() * 12 + now.getMonth() + 1 - (p.year * 12 + p.month) >= 12) track('timeTravel');
+  }, [p.scope, p.year, p.month]);
   const unit = isYear ? t('month') : t('day');
   const now = new Date();
   const canNext = isYear ? p.year < now.getFullYear() : p.year * 12 + p.month < now.getFullYear() * 12 + now.getMonth() + 1;

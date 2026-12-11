@@ -7,6 +7,7 @@ import { Button, CategoryIcon, Divider, Icon, Segmented, Txt } from '../componen
 import { colors, space } from '../theme';
 import { confirmDialog, infoDialog } from '../utils/dialog';
 import type { RootScreenProps } from '../navigation';
+import { track } from '../achievements/events';
 
 export default function CategoryManagerScreen({ navigation }: RootScreenProps<'CategoryManager'>) {
   const { t, cat } = useI18n();
@@ -24,6 +25,7 @@ export default function CategoryManagerScreen({ navigation }: RootScreenProps<'C
     const ids = list.map(c => c.id);
     [ids[i], ids[j]] = [ids[j], ids[i]];
     store.reorderCategories(ids);
+    track('reorder');
   };
 
   const remove = (c: Category) =>

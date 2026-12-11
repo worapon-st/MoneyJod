@@ -7,17 +7,22 @@ import type { Db, TransactionInput, TxType } from './types';
 export * from './types';
 
 let repoPromise: Promise<Repo> | null = null;
+let dbRef: Db | null = null;
 
 function repo(): Promise<Repo> {
   if (!repoPromise) {
     repoPromise = (async () => {
       const db = (await SQLite.openDatabaseAsync('moneyjod.db')) as unknown as Db;
       await migrate(db);
+      dbRef = db;
       return createRepo(db);
     })();
   }
   return repoPromise;
 }
+
+/** The open database, for read-only helpers that live outside the repo (achievements). */
+export const database = () => repo().then(() => dbRef!);
 
 // Change bus: screens re-query only after writes.
 type Listener = () => void;
@@ -29,6 +34,8 @@ export function subscribe(l: Listener) {
   };
 }
 const notify = () => listeners.forEach(l => l());
+/** Wakes screens to re-query after a change outside the tables (achievement events). */
+export const emitChange = notify;
 
 async function write<T>(fn: (r: Repo) => Promise<T>): Promise<T> {
   const r = await fn(await repo());

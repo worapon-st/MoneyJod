@@ -16,6 +16,7 @@ export type RootStackParamList = {
 export type TabParamList = {
   Home: undefined;
   Statistics: undefined;
+  Achievements: undefined;
   History: undefined;
   Settings: undefined;
 };
