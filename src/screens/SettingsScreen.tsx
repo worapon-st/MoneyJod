@@ -4,11 +4,14 @@ import { useNavigation } from '@react-navigation/native';
 import { store } from '../db';
 import { useI18n } from '../i18n';
 import { Divider, Icon, IconName, Screen, Section, Segmented, Txt } from '../components/ui';
+import { Logo } from '../components/Logo';
 import { Enter, PressScale } from '@/lib/motion';
 import { colors } from '../theme';
 import { confirmDialog, infoDialog } from '../utils/dialog';
 import type { TabNav } from '../navigation';
 import { useSync } from '../sync/sheets';
+import appConfig from '../../app.json';
+import { runningUpdateDate } from '../components/UpdateBanner';
 
 function Row({ icon, label, value, color = colors.text, onPress, right }: { icon: IconName; label: string; value?: string; color?: string; onPress?: () => void; right?: React.ReactNode }) {
   return (
@@ -32,7 +35,8 @@ function Row({ icon, label, value, color = colors.text, onPress, right }: { icon
 
 export default function SettingsScreen() {
   const nav = useNavigation<TabNav>();
-  const { t, lang, setLang } = useI18n();
+  const { t, lang, setLang, date: i18nDate } = useI18n();
+  const updated = runningUpdateDate();
   const sync = useSync();
 
   const clearAll = () =>
@@ -45,14 +49,10 @@ export default function SettingsScreen() {
       title={t('settingsTitle')}
       hero={
         <Enter>
-          <View className="flex-row items-center rounded-[28px] bg-primary p-4" style={{ gap: 14 }}>
-            <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="wallet-bifold-outline" size={26} color={colors.ink} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Txt w="medium" size={20} color={colors.onInk}>
-                MoneyJod
-              </Txt>
+          <View className="rounded-[28px] bg-primary" style={{ alignItems: 'center', gap: 12, paddingVertical: 24, paddingHorizontal: 20 }}>
+            <Logo size={48} dark />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Icon name="shield-lock-outline" size={16} color={colors.lime} />
               <Txt size={13} color={colors.onInkMuted}>
                 {t('storageValue')}
               </Txt>
@@ -61,7 +61,7 @@ export default function SettingsScreen() {
         </Enter>
       }>
       <Enter i={1}>
-        <Section>
+        <Section title={t('general')}>
           <View>
             <Row icon="shape-outline" label={t('manageCategories')} onPress={() => nav.navigate('CategoryManager')} />
             <Divider />
@@ -83,7 +83,12 @@ export default function SettingsScreen() {
             />
             <Divider />
             <Row icon="currency-thb" label={t('currency')} value={t('currencyValue')} />
-            <Divider />
+          </View>
+        </Section>
+      </Enter>
+      <Enter i={2}>
+        <Section title={t('dataSection')}>
+          <View>
             <Row icon="database-outline" label={t('storage')} value="SQLite" />
             <Divider />
             <Row
@@ -96,8 +101,8 @@ export default function SettingsScreen() {
           </View>
         </Section>
       </Enter>
-      <Enter i={2}>
-        <Section>
+      <Enter i={3}>
+        <Section title={t('resetSection')}>
           <View>
             {__DEV__ && (
               <>
@@ -110,7 +115,8 @@ export default function SettingsScreen() {
         </Section>
       </Enter>
       <Txt size={12} color={colors.muted} style={{ textAlign: 'center' }}>
-        MoneyJod 2.1
+        MoneyJod {appConfig.expo.version}
+        {updated ? ` · ${t('updatedOn', { v: i18nDate(updated) })}` : ''}
       </Txt>
     </Screen>
   );

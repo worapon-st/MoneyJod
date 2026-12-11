@@ -13,7 +13,7 @@
     "android": {
       "package": "com.moneyjod.app",
       "adaptiveIcon": {
-        "backgroundColor": "#141618",
+        "backgroundColor": "#201F1F",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -50,7 +50,7 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 160,
-          "backgroundColor": "#141618",
+          "backgroundColor": "#201F1F",
           "resizeMode": "contain"
         }
       ]

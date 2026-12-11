@@ -49,7 +49,7 @@ export default function HistoryScreen() {
   const { data } = useStoreQuery(() => store.transactions({ search, type, categoryId, from, to }), [search, type, categoryId, from, to]);
 
   // Flatten to header + row items so FlashList can recycle both types.
-  const { items, total } = useMemo(() => {
+  const { items, total, sticky } = useMemo(() => {
     const out: Item[] = [];
     let sum = 0;
     let header: Extract<Item, { kind: 'h' }> | null = null;
@@ -63,7 +63,8 @@ export default function HistoryScreen() {
       header.net += signed;
       out.push({ kind: 't', tx });
     }
-    return { items: out, total: sum };
+    const sticky = out.flatMap((it, idx) => (it.kind === 'h' ? [idx] : []));
+    return { items: out, total: sum, sticky };
   }, [data]);
 
   const onPress = useCallback((tx: Transaction) => nav.navigate('RecordDetail', { id: tx.id }), [nav]);
@@ -92,7 +93,7 @@ export default function HistoryScreen() {
               style={{ flex: 1, fontFamily: font.regular, fontSize: 15, color: colors.text }}
             />
             {!!search && (
-              <PressScale onPress={() => setSearch('')} accessibilityRole="button" accessibilityLabel={t('cancel')} hitSlop={8} style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}>
+              <PressScale onPress={() => setSearch('')} accessibilityRole="button" accessibilityLabel={t('cancel')} style={{ width: 44, height: 44, marginRight: -12, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="close-circle" size={18} color={colors.muted} />
               </PressScale>
             )}
@@ -129,10 +130,11 @@ export default function HistoryScreen() {
           data={items}
           keyExtractor={it => (it.kind === 'h' ? 'h' + it.date : String(it.tx.id))}
           getItemType={it => it.kind}
-          contentContainerStyle={{ paddingHorizontal: space.lg + 4, paddingBottom: 96 }}
+          stickyHeaderIndices={sticky}
+          contentContainerStyle={{ paddingBottom: space.xl }}
           renderItem={({ item }) =>
             item.kind === 'h' ? (
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: space.lg, paddingBottom: 4 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: space.md, paddingBottom: 6, paddingHorizontal: space.lg + 4, backgroundColor: colors.sheet }}>
                 <Txt w="medium" size={13} color={colors.muted}>
                   {i.longDate(item.date)}
                 </Txt>
@@ -141,7 +143,9 @@ export default function HistoryScreen() {
                 </Txt>
               </View>
             ) : (
-              <TransactionRow tx={item.tx} onPress={onPress} onLongPress={onLongPress} />
+              <View style={{ paddingHorizontal: space.lg + 4 }}>
+                <TransactionRow tx={item.tx} onPress={onPress} onLongPress={onLongPress} />
+              </View>
             )
           }
           ListEmptyComponent={data ? <EmptyState icon="history" text={filtered ? t('noMatch') : t('noRecords')} /> : null}
@@ -159,13 +163,6 @@ export default function HistoryScreen() {
           }}
         />
       )}
-      <PressScale
-        onPress={() => nav.navigate('RecordEdit')}
-        accessibilityRole="button"
-        accessibilityLabel={t('newRecord')}
-        style={{ position: 'absolute', right: space.xl, bottom: space.lg, width: 60, height: 60, borderRadius: 30, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', elevation: 4 }}>
-        <Icon name="plus" size={30} color={colors.lime} />
-      </PressScale>
     </Screen>
   );
 }

@@ -1,57 +1,65 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { colors } from '../theme';
-import { Icon, IconName } from './ui';
+import { Icon, IconName, Txt } from './ui';
 import { PressScale } from '@/lib/motion';
+import { haptic } from '@/lib/haptics';
 import { useI18n } from '../i18n';
 import type { Dict } from '../i18n/th';
 
 const TABS: Record<string, { icon: IconName; active: IconName; label: keyof Dict }> = {
   Home: { icon: 'home-outline', active: 'home', label: 'tabHome' },
-  Status: { icon: 'wallet-outline', active: 'wallet', label: 'tabStatus' },
-  Statistics: { icon: 'chart-donut', active: 'chart-donut', label: 'tabStats' },
-  History: { icon: 'history', active: 'history', label: 'tabHistory' },
-  Settings: { icon: 'account-outline', active: 'account', label: 'tabSettings' },
+  Statistics: { icon: 'chart-box-outline', active: 'chart-box', label: 'tabStats' },
+  History: { icon: 'format-list-bulleted', active: 'format-list-bulleted', label: 'tabHistory' },
+  Settings: { icon: 'cog-outline', active: 'cog', label: 'tabSettings' },
 };
 
-const SIZE = 52;
+const PAD = 6;
+const SPRING = { damping: 22, stiffness: 260, mass: 0.7 };
 
-function TabDot({ focused, icon }: { focused: boolean; icon: IconName }) {
-  const p = useSharedValue(focused ? 1 : 0);
-  useEffect(() => {
-    p.set(withSpring(focused ? 1 : 0, { damping: 16, stiffness: 240 }));
-  }, [focused, p]);
-  const anim = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(p.get(), [0, 1], ['#A3A39F', colors.sheet]),
-    transform: [{ scale: 0.9 + p.get() * 0.1 }],
-  }));
-  return (
-    <Animated.View style={[{ width: SIZE, height: SIZE, borderRadius: SIZE / 2, alignItems: 'center', justifyContent: 'center' }, anim]}>
-      <Icon name={icon} size={24} color={focused ? colors.ink : colors.sheet} />
-    </Animated.View>
-  );
-}
-
-/** Floating grey pill of round buttons; the active one turns white. */
+/** White bar, icon + label on every tab; an ink pill slides to the active one. */
 export function TabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const { t } = useI18n();
+  const [w, setW] = useState(0);
+  const n = state.routes.length;
+  const seg = w ? (w - PAD * 2) / n : 0;
+  const x = useSharedValue(0);
+  useEffect(() => {
+    x.set(withSpring(state.index * seg, SPRING));
+  }, [state.index, seg, x]);
+  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
+
   return (
-    <View style={{ backgroundColor: colors.bg, alignItems: 'center', paddingTop: 8, paddingBottom: Math.max(insets.bottom, 12) }}>
-      <View style={{ flexDirection: 'row', gap: 6, padding: 6, borderRadius: 999, backgroundColor: '#D6D6D2' }}>
+    <View style={{ backgroundColor: colors.bg, paddingHorizontal: 16, paddingTop: 6, paddingBottom: Math.max(insets.bottom, 10) }}>
+      <View onLayout={e => setW(e.nativeEvent.layout.width)} accessibilityRole="tablist" style={{ flexDirection: 'row', padding: PAD, borderRadius: 999, backgroundColor: colors.sheet }}>
+        {seg > 0 && <Animated.View style={[{ position: 'absolute', top: PAD, bottom: PAD, left: PAD, width: seg, borderRadius: 999, backgroundColor: colors.ink }, thumb]} />}
         {state.routes.map((route, i) => {
           const focused = state.index === i;
           const cfg = TABS[route.name];
           const onPress = () => {
             const e = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-            if (!focused && !e.defaultPrevented) navigation.navigate(route.name);
+            if (!focused && !e.defaultPrevented) {
+              haptic.tick();
+              navigation.navigate(route.name);
+            }
           };
           return (
-            <PressScale key={route.key} scale={0.9} onPress={onPress} accessibilityRole="tab" accessibilityLabel={t(cfg.label)} accessibilityState={{ selected: focused }}>
-              <TabDot focused={focused} icon={focused ? cfg.active : cfg.icon} />
+            <PressScale
+              key={route.key}
+              scale={0.94}
+              onPress={onPress}
+              accessibilityRole="tab"
+              accessibilityLabel={t(cfg.label)}
+              accessibilityState={{ selected: focused }}
+              style={{ flex: 1, height: 52, alignItems: 'center', justifyContent: 'center', gap: 1 }}>
+              <Icon name={focused ? cfg.active : cfg.icon} size={22} color={focused ? colors.lime : colors.muted} />
+              <Txt w="medium" size={11} color={focused ? colors.onInk : colors.muted} numberOfLines={1} style={{ lineHeight: 14 }}>
+                {t(cfg.label)}
+              </Txt>
             </PressScale>
           );
         })}

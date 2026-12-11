@@ -63,15 +63,17 @@ export const store = {
     const r = await repo();
     const old = id ? await r.getTransaction(id) : null;
     const attachment = await resolveImage(image);
+    let savedId = id;
     try {
       if (id) await r.updateTransaction(id, { ...input, attachment });
-      else await r.addTransaction({ ...input, attachment });
+      else savedId = await r.addTransaction({ ...input, attachment });
     } catch (e) {
       if (attachment !== old?.attachment) deleteImage(attachment);
       throw e;
     }
     if (old?.attachment && old.attachment !== attachment) deleteImage(old.attachment);
     notify();
+    return savedId!;
   },
 
   async deleteTransaction(id: number) {

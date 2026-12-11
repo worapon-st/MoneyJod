@@ -94,12 +94,14 @@ export function Screen({
   const insets = useSafeAreaInsets();
   const head = (
     <View style={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 4, gap: 20 }}>
-      <View className="flex-row items-center justify-between" style={{ minHeight: 48 }}>
-        <Txt w="medium" size={28} style={{ flexShrink: 1 }} numberOfLines={1}>
-          {title}
-        </Txt>
-        {right}
-      </View>
+      {(!!title || !!right) && (
+        <View className="flex-row items-center justify-between" style={{ minHeight: 48 }}>
+          <Txt w="medium" size={28} style={{ flexShrink: 1 }} numberOfLines={1}>
+            {title}
+          </Txt>
+          {right}
+        </View>
+      )}
       {hero}
     </View>
   );
@@ -401,24 +403,30 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
   );
 }
 
-/** Ink pill: ‹ label › with a lime next button. */
-export function PeriodPicker({ label, onPrev, onNext }: { label: string; onPrev: () => void; onNext: () => void }) {
+/** White pill: ‹ label ›. Next is dimmed past the current period (nothing to show in the future). */
+export function PeriodPicker({ label, onPrev, onNext, canNext = true }: { label: string; onPrev: () => void; onNext: () => void; canNext?: boolean }) {
   const { lang } = useI18n();
   return (
-    <View className="flex-row items-center rounded-full bg-primary" style={{ padding: 6, gap: 8 }}>
-      <PressScale onPress={onPrev} accessibilityRole="button" accessibilityLabel={lang === 'th' ? 'ก่อนหน้า' : 'Previous'} style={[pp.btn, { backgroundColor: colors.inkSoft }]}>
-        <Icon name="chevron-left" size={24} color={colors.onInk} />
+    <View className="flex-row items-center rounded-full bg-card" style={{ padding: 4, gap: 8 }}>
+      <PressScale onPress={onPrev} accessibilityRole="button" accessibilityLabel={lang === 'th' ? 'ก่อนหน้า' : 'Previous'} style={[pp.btn, { backgroundColor: colors.bg }]}>
+        <Icon name="chevron-left" size={24} color={colors.ink} />
       </PressScale>
-      <Txt w="medium" size={16} color={colors.onInk} style={{ flex: 1, textAlign: 'center' }} numberOfLines={1}>
+      <Txt w="medium" size={16} style={{ flex: 1, textAlign: 'center' }} numberOfLines={1} accessibilityLiveRegion="polite">
         {label}
       </Txt>
-      <PressScale onPress={onNext} accessibilityRole="button" accessibilityLabel={lang === 'th' ? 'ถัดไป' : 'Next'} style={[pp.btn, { backgroundColor: colors.lime }]}>
+      <PressScale
+        onPress={onNext}
+        disabled={!canNext}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: !canNext }}
+        accessibilityLabel={lang === 'th' ? 'ถัดไป' : 'Next'}
+        style={[pp.btn, { backgroundColor: colors.bg, opacity: canNext ? 1 : 0.35 }]}>
         <Icon name="chevron-right" size={24} color={colors.ink} />
       </PressScale>
     </View>
   );
 }
-const pp = StyleSheet.create({ btn: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' } });
+const pp = StyleSheet.create({ btn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' } });
 
 export function Button({
   title,

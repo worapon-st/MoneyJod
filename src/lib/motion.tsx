@@ -1,7 +1,7 @@
 // Small motion layer in the spirit of Animate UI: springy press, enter-once, count-up.
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, type PressableProps } from 'react-native';
-import Animated, { FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { cssInterop } from 'nativewind';
 
 const AnimatedPressableBase = Animated.createAnimatedComponent(Pressable);
@@ -36,6 +36,25 @@ export function Enter({ i = 0, children, className, style }: { i?: number; child
       {children}
     </Animated.View>
   );
+}
+
+/** A quick bump (scale) for feedback on a value change, and a sideways shake for "not yet". */
+export function useFeedback() {
+  const reduced = useReducedMotion();
+  const scale = useSharedValue(1);
+  const x = useSharedValue(0);
+  const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }, { scale: scale.get() }] }));
+  return {
+    style,
+    bump: () => {
+      if (reduced) return;
+      scale.set(withSequence(withTiming(1.035, { duration: 70 }), withSpring(1, SPRING)));
+    },
+    shake: () => {
+      if (reduced) return;
+      x.set(withSequence(withTiming(-8, { duration: 50 }), withTiming(8, { duration: 70 }), withTiming(-5, { duration: 60 }), withSpring(0, SPRING)));
+    },
+  };
 }
 
 /** Counts from the last shown value to `value` over ~600 ms. */

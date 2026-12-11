@@ -17,10 +17,10 @@ import { colors, font } from './src/theme';
 import { store } from './src/db';
 import { I18nProvider } from './src/i18n';
 import { startAutoSync } from './src/sync/sheets';
+import { UpdateBanner } from './src/components/UpdateBanner';
 import { TabBar } from './src/components/TabBar';
 import type { RootStackParamList, TabParamList } from './src/navigation';
 import HomeScreen from './src/screens/HomeScreen';
-import MoneyStatusScreen from './src/screens/MoneyStatusScreen';
 import StatisticsScreen from './src/screens/StatisticsScreen';
 import HistoryScreen from './src/screens/HistoryScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
@@ -40,7 +40,6 @@ function Tabs() {
   return (
     <Tab.Navigator tabBar={renderTabBar} screenOptions={{ headerShown: false, lazy: true }}>
       <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Status" component={MoneyStatusScreen} />
       <Tab.Screen name="Statistics" component={StatisticsScreen} />
       <Tab.Screen name="History" component={HistoryScreen} />
       <Tab.Screen name="Settings" component={SettingsScreen} />
@@ -93,6 +92,7 @@ export default function App() {
             <Stack.Screen name="SheetSync" component={SheetSyncScreen} />
           </Stack.Navigator>
         </NavigationContainer>
+        <UpdateBanner />
         <PortalHost />
       </I18nProvider>
     </SafeAreaProvider>

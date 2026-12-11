@@ -1,11 +1,22 @@
 // Lightweight charts: bars are plain Views, donut/area are a few SVG paths.
 // Data sizes here are tiny (<= 31 points), so this beats a full chart lib on startup and memory.
-import React, { memo, useId, useState } from 'react';
+import React, { memo, useEffect, useId, useState } from 'react';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Pressable, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Line, Path, Stop } from 'react-native-svg';
 import { colors, space } from '../theme';
 import { compactTHB, formatTHB } from '../utils/format';
 import { Txt } from './ui';
+
+/** One bar that eases to its new height when the data changes (no remount, no jump). */
+function GrowBar({ pct, color, show }: { pct: number; color: string; show: boolean }) {
+  const h = useSharedValue(0);
+  useEffect(() => {
+    h.set(withTiming(pct, { duration: 520 }));
+  }, [pct, h]);
+  const anim = useAnimatedStyle(() => ({ height: `${h.get()}%` }));
+  return <Animated.View style={[{ flex: 1, maxWidth: 14, minHeight: show ? 2 : 0, backgroundColor: color, borderRadius: 6 }, anim]} />;
+}
 
 export interface BarDatum {
   label: string;
@@ -55,9 +66,11 @@ export const PairBarChart = memo(function PairBarChart({
             <Pressable
               key={i}
               onPress={() => setSel(sel === i ? null : i)}
+              accessibilityRole="button"
+              accessibilityLabel={(title ? title(d) : d.label) + ': +' + formatTHB(d.income) + ' -' + formatTHB(d.expense)}
               style={{ flex: 1, height: '100%', flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: thin ? 1 : 2, opacity: dim ? 0.35 : 1 }}>
-              <View style={{ flex: 1, maxWidth: 14, height: `${(d.income / max) * 100}%`, minHeight: d.income ? 2 : 0, backgroundColor: colors.mint, borderRadius: 6 }} />
-              <View style={{ flex: 1, maxWidth: 14, height: `${(d.expense / max) * 100}%`, minHeight: d.expense ? 2 : 0, backgroundColor: colors.ink, borderRadius: 6 }} />
+              <GrowBar pct={(d.income / max) * 100} show={!!d.income} color={colors.mint} />
+              <GrowBar pct={(d.expense / max) * 100} show={!!d.expense} color={colors.ink} />
             </Pressable>
           );
         })}
