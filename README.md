@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icon.png" alt="MoneyJod logo" width="112" />
+  <img src="assets/logo/icon.svg" alt="MoneyJod logo" width="112" />
 </p>
 
 <h1 align="center">MoneyJod</h1>
